@@ -372,8 +372,13 @@ def handle(req: dict) -> dict:
         return _daycount(s, device_id, today)
 
     # A correction or an answer to our question goes into the open draft.
+    # "Raju ne 500 advance diya" while a work entry is open: that is the kharchi of this work day.
+    advance_into_work = d is not None and d["kind"] == "work" and p.get("advance_word") \
+        and intent in ("payment", "payment_unclear") and f.get("contractor_key") in (None, d.get("contractor_key"))
+    if advance_into_work and "amount" in f and "advance" not in f:
+        f["advance"] = f.pop("amount")
     correcting = d is not None and (
-        intent == "fields" or p.get("negated") or s["state"] in ("need_field", "choose")
+        advance_into_work or intent == "fields" or p.get("negated") or s["state"] in ("need_field", "choose")
         or (intent == d["kind"] and "date" not in f and not p["date_unclear"]
             and f.get("contractor_key") in (None, d.get("contractor_key"))))
     if correcting:
