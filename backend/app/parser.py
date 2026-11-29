@@ -91,6 +91,10 @@ def _site(raw, toks, used):
             idx = [i]
             if i + 1 < len(toks) and (toks[i + 1].isdigit() or re.fullmatch(r"[a-z]\d*", toks[i + 1])):
                 idx.append(i + 1)
+            elif i + 1 < len(toks) and (i + 1) not in used and find_numbers([toks[i + 1]]) \
+                    and find_numbers([toks[i + 1]])[0][0] < 100:
+                # "सेक्टर चौदह" -> "Sector 14"
+                return {i, i + 1}, f"{display_name(raw[i])} {find_numbers([toks[i + 1]])[0][0]}"
             if i > 0 and toks[i - 1] not in STOP and toks[i - 1] not in SITE_POST and (i - 1) not in used \
                     and not toks[i - 1].isdigit() and len(idx) == 1:
                 idx.insert(0, i - 1)      # "DLF phase", "Rohini sector"
