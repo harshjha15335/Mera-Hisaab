@@ -116,7 +116,7 @@ Status as of 29 Nov. Base is PR #3 (merged). "Tested" means automated tests or A
 | B4 | Connect real API | voice to saved entry on a laptop | A3, B3 | 3 pm | Built in PR #3; voice to saved entry untested |
 | B5 | History screen, sample sentences, tap form | every flow testable without mic | B4 | 7 pm | Built in PR #3; typed and tap flows reach the API |
 | B6 | Statement view, Demo Mode badge, errors | no dead ends | A5 | 11 pm | Partly built: Demo badge present; statement view to check |
-| B7 | Test on a phone and in noise | results written down | C2 | 30 Nov 10 am | Lane C to update |
+| B7 | Test on a phone and in noise | results written down | C2 | 30 Nov 10 am | Lane B to update |
 | C1 | Harden Docker, .env.example | fresh clone starts with no .env | A0 | 11 am | Dockerfile and compose exist; starts with no .env (cloud check). Laptop check pending |
 | C2 | Early HTTPS deployment (optional bonus, helps phone testing) | public URL shows main screen | C1 | 3 pm | Lane C to update |
 | C3 | Talk to 2-3 users; verify competitors; read rules incl. code ownership | notes in qa/validation.md, no personal data | - | 7 pm | Lane C to update |
