@@ -103,6 +103,7 @@ def tokenize(text: str):
 # --- Spoken numbers ---
 SMALL = {
     # Hinglish (Roman) and transliterated Devanagari spellings
+    "zero": 0, "shunya": 0, "shuny": 0, "sunya": 0, "sifar": 0, "nil": 0,
     "ek": 1, "do": 2, "teen": 3, "tin": 3, "char": 4, "chaar": 4, "paanch": 5, "panch": 5,
     "paanc": 5, "paach": 5, "chhe": 6, "chhah": 6, "chah": 6, "che": 6, "chhay": 6, "saat": 7,
     "sat": 7, "aath": 8, "ath": 8, "nau": 9, "no": None, "das": 10, "dus": 10,

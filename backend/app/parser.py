@@ -222,6 +222,9 @@ def parse(text: str, today: dt.date, expecting: str | None = None) -> dict:
     tagged, untagged = _assign_amounts(toks, nums)
     f.update(tagged)
     out["untagged"] = untagged
+    # "kharchi nahi mili", "kharchi kuch nahi": the advance was zero
+    if tset & ADVANCE and "advance" not in f and (tset & NEGATE or "kuch" in tset or "koi" in tset):
+        f["advance"] = 0
 
     # intent
     if tset & HISAB and (tset & TELL or "statement" in tset):
@@ -244,7 +247,7 @@ def parse(text: str, today: dt.date, expecting: str | None = None) -> dict:
             if big:
                 f["rate"] = big[0]
                 untagged.remove(big[0])
-    elif short and tset & NEGATE:
+    elif short and tset & NEGATE and not f:
         out["intent"] = "negate"
     elif short and (tset & CONFIRM) and not (tset & NEGATE):
         out["intent"] = "confirm"
