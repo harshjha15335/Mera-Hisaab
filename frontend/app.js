@@ -140,6 +140,8 @@
     };
     rec.onerror = (ev) => {
       listening = false; setMic("idle");
+      // a blocked mic or no network is not a speech failure: stop onend from sending "fail"
+      if (["not-allowed", "service-not-allowed", "network"].includes(ev.error)) gotResult = true;
       if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
         showLocalError("Mic ki permission band hai. Address bar mein 🔒 dabakar Microphone 'Allow' karein, ya type karein.", true);
       } else if (ev.error === "network") {
