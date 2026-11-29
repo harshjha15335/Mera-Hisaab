@@ -109,7 +109,7 @@
     m.classList.toggle("listening", state === "listening");
     m.classList.toggle("speaking", state === "speaking");
     $("status").textContent = state === "listening" ? "Sun raha hoon… boliye"
-      : state === "speaking" ? "Bol raha hoon…" : state === "busy" ? "Samajh raha hoon…" : "Mic dabaiye aur boliye";
+      : state === "speaking" ? "Bol raha hoon…" : state === "busy" ? "Soch raha hoon…" : "Mic dabaiye aur boliye";
   }
   function startListening() {
     if (!SR) { showLocalError("Is browser mein voice nahi chalti. Chrome use karein, ya neeche type karein / form bhariye.", true); return; }
@@ -182,20 +182,20 @@
       if (d.kind === "work") {
         html += card("Site", esc(d.site || "—"));
         html += card("Shift", esc(SHIFT[d.shift] || "?"), miss("shift"));
-        html += card("Dihadi (rate)", d.rate ? rupee(d.rate) : "?", miss("rate"));
-        html += card("Kharchi", rupee(d.advance));
+        html += card("Dihadi (rate)", d.rate ? rupee(d.rate) : "?", "money " + miss("rate"));
+        html += card("Kharchi", rupee(d.advance), "money");
       } else {
         html += card("Mile", d.amount ? rupee(d.amount) : "?", "big " + miss("amount"));
       }
     }
     if (s && (r.state === "confirm" || r.state === "saved" || r.state === "answer")) {
       if (r.state === "confirm" && d && d.kind === "work") {
-        html += card("Kamaaye", rupee(s.earned));
+        html += card("Kamaaye", rupee(s.earned), "money");
         html += card("Is entry ka baaki", rupee(s.balance), "big");
       } else if (r.state !== "confirm") {
         html += card((s.contractor ? esc(s.contractor) + " se " : "") + "kul baaki", rupee(s.balance), "big");
-        html += card("Kamaaye", rupee(s.earned));
-        html += card("Kharchi + mile", rupee(s.advances + s.payments));
+        html += card("Kamaaye", rupee(s.earned), "money");
+        html += card("Kharchi + mile", rupee(s.advances + s.payments), "money");
       }
     }
     $("cards").innerHTML = html;
@@ -218,6 +218,7 @@
       $("choices").appendChild(b);
     });
     $("btnConfirm").hidden = r.state !== "confirm";
+    $("btnEdit").hidden = r.state !== "confirm";
     $("btnCancel").hidden = !(d && ["confirm", "need_field", "choose", "error"].includes(r.state));
 
     if (r.show_form) { $("formBox").open = true; prefillForm(d); }
@@ -238,7 +239,7 @@
     const r = { state: "error", say: msg, show: msg, draft: null, missing: null, choices: [], summary: null, rows: [], show_form: false };
     lastResp = r; $("reply").hidden = false; $("reply").className = "reply error"; $("replyText").textContent = msg;
     $("cards").innerHTML = ""; $("rows").innerHTML = ""; $("choices").innerHTML = "";
-    $("btnConfirm").hidden = true; setMic("idle");
+    $("btnConfirm").hidden = true; $("btnEdit").hidden = true; setMic("idle");
   }
 
   let lastSource = "voice";
@@ -274,7 +275,7 @@
       const main = e.kind === "work"
         ? `${esc(e.contractor)} · ${SHIFT[e.shift] || ""}${e.site ? " · " + esc(e.site) : ""}`
         : `${esc(e.contractor)} se paise mile`;
-      const amt = e.kind === "work" ? `+${rupee(e.earned)}` : `−${rupee(e.amount)}`;
+      const amt = e.kind === "work" ? `${rupee(e.earned)}<small>Kamaaye</small>` : `${rupee(e.amount)}<small>Mile</small>`;
       li.innerHTML = `<span class="main">${main}</span><span class="amt ${e.kind === "payment" ? "minus" : ""}">${amt}</span>
         <span class="meta">${esc(fmtDate(e.date))}${e.kind === "work" ? ` · rate ${rupee(e.rate)}${e.advance ? " · kharchi " + rupee(e.advance) : ""}` : ""}
         ${e.added_later ? '<span class="chip">Baad mein joda</span>' : ""}${e.demo ? '<span class="chip">Demo</span>' : ""}
@@ -389,6 +390,14 @@
   $("mic").onclick = () => { lastSource = "voice"; startListening(); };
   $("btnConfirm").onclick = () => sendAction("confirm");
   $("btnCancel").onclick = () => sendAction("cancel");
+  // "Badlo": say the change into the mic, or fix it in the form (opened and filled with this entry)
+  $("btnEdit").onclick = () => {
+    if (synth) synth.cancel();
+    prefillForm(lastResp && lastResp.draft);
+    $("formBox").open = true;
+    $("formBox").scrollIntoView({ block: "start" });
+    setTimeout(() => { $("status").textContent = "Mic dabakar boliye kya badalna hai, ya form mein badlein"; }, 300);
+  };
   $("btnRepeat").onclick = () => { if (lastResp) { lastSource = "typed"; speak(lastResp); } };
   $("typeForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
