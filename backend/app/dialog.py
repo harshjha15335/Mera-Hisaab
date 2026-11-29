@@ -6,7 +6,7 @@ import datetime as dt
 
 from . import ledger
 from .parser import parse
-from .text import display_name, name_key
+from .text import display_name, name_key, norm
 
 SESSIONS: dict[str, dict] = {}
 MONTHS_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर",
@@ -15,6 +15,8 @@ MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct
 NOT_CONFIRMED_SAY = "यह आपका अपना हिसाब है, ठेकेदार ने पक्का नहीं किया है।"
 NOT_CONFIRMED_SHOW = "Yeh aapka apna hisaab hai, thekedar ne confirm nahi kiya."
 MAX_RATE = 5000
+EDIT_WORDS = {norm(w) for w in "badlo badalo badal badle badale badlen edit purani purana replace sudhar sudharo change".split()}
+ADD_WORDS = {norm(w) for w in "jodo jod jode joro jor jore jodna add nayi naya alag new another dusri doosri".split()}
 
 
 def _sess(device_id):
@@ -23,10 +25,10 @@ def _sess(device_id):
 
 
 def _resp(s, state, say, show, draft=None, missing=None, choices=None, summary=None, rows=None,
-          show_form=False):
+          show_form=False, ask=None):
     r = {"state": state, "say": say, "show": show, "draft": draft, "missing": missing,
          "choices": choices or [], "summary": summary, "rows": rows or [], "show_form": show_form}
-    s["state"], s["missing"], s["last"] = state, missing, r
+    s["state"], s["missing"], s["last"], s["ask"] = state, missing, r, ask
     return r
 
 
@@ -55,7 +57,7 @@ def preview(draft):
             "payments": draft["amount"], "balance": -draft["amount"]}
 
 
-def _read_back(s, device_id, draft, today):
+def _read_back(s, device_id, draft, today, note=("", "")):
     p = preview(draft)
     dhi, den = _date_words(draft["date"], today)
     later_hi = " बाद में जोड़ा गया।" if draft.get("added_later") else ""
@@ -64,14 +66,11 @@ def _read_back(s, device_id, draft, today):
         shift_hi = "पूरा दिन" if draft["shift"] == "full" else "आधा दिन"
         shift_en = "poora din" if draft["shift"] == "full" else "aadha din"
         site = f"{draft['site']}, " if draft.get("site") else ""
-        dup = ""
-        if any(e["contractor_key"] == draft["contractor_key"] for e in ledger.work_on(device_id, draft["date"])):
-            dup = " Is din ki entry pehle se hai, yeh alag judegi."
         say = (f"{dhi}, {draft['contractor']}, {site}{shift_hi}, रेट {draft['rate']}। "
-               f"कमाए {p['earned']}, खर्ची {p['advances']}, इस एंट्री का बाकी {p['balance']}।{later_hi} सही है?")
+               f"कमाए {p['earned']}, खर्ची {p['advances']}, इस एंट्री का बाकी {p['balance']}।{later_hi}{note[0]} सही है?")
         show = (f"{_cap(den)}: {draft['contractor']}, {site}{shift_en}, rate {draft['rate']}. "
                 f"Kamaaye {p['earned']}, kharchi {p['advances']}, is entry ka baaki {p['balance']}."
-                f"{later_en}{dup} Sahi hai?")
+                f"{later_en}{note[1]} Sahi hai?")
     else:
         bal = ledger.summary(device_id, draft["contractor_key"])["balance"]
         say = f"{dhi}, {draft['contractor']} से {draft['amount']} रुपये मिले।{later_hi} सही है?"
@@ -131,7 +130,27 @@ def _next_step(s, device_id, today):
                      draft=_public(d), missing="rate")
     if (d.get("advance") or 0) < 0 or (d.get("amount") or 0) < 0:
         return _resp(s, "error", "रकम माइनस नहीं हो सकती।", "Rakam minus nahi ho sakti.", draft=_public(d))
-    return _read_back(s, device_id, _public(d), today)
+    note = ("", "")
+    if d["kind"] == "work":
+        # Second work entry for this contractor on this date: ask edit or add (CONTRACT.md rules).
+        same = [e for e in ledger.work_on(device_id, d["date"]) if e["contractor_key"] == d["contractor_key"]]
+        if same and not d.get("_dup"):
+            old = same[-1]
+            d["_old_id"] = old["id"]
+            dhi, den = _date_words(d["date"], today)
+            return _resp(s, "choose",
+                         f"{dhi} {d['contractor']} की एंट्री पहले से है, कमाए {old['earned']}। "
+                         "पुरानी बदलें या नई जोड़ें?",
+                         f"{_cap(den)} {d['contractor']} ki entry pehle se hai (kamaaye {old['earned']}). "
+                         "Purani badlein ya nayi jodein?",
+                         draft=_public(d), ask="dup",
+                         choices=[{"label": "Purani badlo", "value": "purani badlo"},
+                                  {"label": "Nayi jodo", "value": "nayi jodo"}])
+        if d.get("_dup") == "edit":
+            note = (" पुरानी एंट्री बदल जाएगी।", " Purani entry badal jayegi.")
+        elif d.get("_dup") == "add":
+            note = (" यह अलग एंट्री जुड़ेगी, दिन एक ही गिना जाएगा।", " Yeh alag entry judegi, din ek hi gina jayega.")
+    return _read_back(s, device_id, _public(d), today, note)
 
 
 def _public(d):
@@ -140,6 +159,9 @@ def _public(d):
 
 
 def _apply(d, fields, today):
+    if any(fields.get(k) not in (None, "", d.get(k)) for k in ("date", "contractor_key")):
+        d.pop("_dup", None)      # a different date or contractor: check for a same-date entry again
+        d.pop("_old_id", None)
     for k in ("date", "contractor", "contractor_key", "site", "shift", "rate", "advance", "amount"):
         if fields.get(k) not in (None, ""):
             d[k] = fields[k]
@@ -161,7 +183,10 @@ def _new_draft(device_id, kind, p, today):
 
 def _save(s, device_id, today):
     d = _public(s["draft"])
-    ledger.add(device_id, d)
+    if s["draft"].get("_dup") == "edit" and s["draft"].get("_old_id"):
+        ledger.replace(device_id, s["draft"]["_old_id"], d)
+    else:
+        ledger.add(device_id, d)
     s["draft"] = None
     tot = ledger.summary(device_id, d["contractor_key"])
     say = f"सेव हो गया। {d['contractor']} का कुल बाकी {tot['balance']}।"
@@ -296,6 +321,12 @@ def handle(req: dict) -> dict:
         return _next_step(s, device_id, today)
 
     texts = [t for t in [req.get("text") or ""] + list(req.get("alternatives") or []) if t.strip()]
+    if s.get("ask") == "dup" and s["draft"]:
+        words = {norm(w) for t in texts for w in t.split()}
+        if words & EDIT_WORDS or words & ADD_WORDS:
+            s["failures"] = 0
+            s["draft"]["_dup"] = "edit" if words & EDIT_WORDS else "add"
+            return _next_step(s, device_id, today)
     p = None
     for t in texts:
         cand = parse(t, today, expecting=s["missing"])

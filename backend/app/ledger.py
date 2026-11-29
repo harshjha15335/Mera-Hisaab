@@ -74,6 +74,13 @@ def add(device_id: str, draft: dict, demo: bool = False) -> dict:
         return get(device_id, cur.lastrowid)
 
 
+def replace(device_id: str, entry_id: int, draft: dict) -> dict:
+    """Edit: the old entry is removed and the corrected one saved, in one transaction."""
+    with _lock:
+        _db().execute("DELETE FROM entries WHERE id=? AND device_id=?", (entry_id, device_id))
+    return add(device_id, draft)
+
+
 def get(device_id: str, entry_id: int):
     r = _db().execute("SELECT * FROM entries WHERE id=? AND device_id=?", (entry_id, device_id)).fetchone()
     return _row(r) if r else None
