@@ -109,3 +109,21 @@ The API follows `docs/CONTRACT.md`. There is one extra read-only endpoint, `GET 
 - It understands fewer phrasings than an AI model would. When it is unsure it asks instead of guessing, which can mean an extra question (for example "Ramesh ke site pe" asks for the contractor).
 - Entries are tied to a random device ID kept in the browser. That is not a login and not secure.
 - The diary is not an accepted document for welfare board registration. It can help a worker remember dates and sites for a self-certificate.
+
+## Privacy
+- **Audio is not stored by us.** The browser turns speech into text. In Chrome this uses a server-based recognition service, so the audio goes to the browser vendor ([MDN](https://developer.mozilla.org/docs/Web/API/SpeechRecognition)). We make no promise about what that service does. Typing and the tap form avoid it.
+- **What the server keeps:** only confirmed entries (date, contractor name, site, shift, rate, kharchi, payment amount) in one SQLite file. No names of the worker, no phone number, no location, no audio.
+- **No login.** Entries are linked to a random device ID stored in the browser. Anyone who has that ID can read those entries, and clearing the browser loses access to them. This is a prototype limit, not security.
+- **No third parties.** The page loads nothing from other sites and has no analytics.
+- **Demo hosts reset.** On free hosting the SQLite file is wiped when the container sleeps or restarts. Do not keep real records there.
+- **Delete:** each entry can be deleted from the history screen; `docker compose down -v` deletes everything on a local install.
+
+## Repository layout
+| Path | Owner | What |
+|---|---|---|
+| `backend/` | Lane A | FastAPI app, parser, dialog, ledger, tests |
+| `frontend/` | Lane B | Plain HTML, CSS and JS, served by the backend |
+| `docs/` | Lane A | Plan, API contract, message board rules |
+| `qa/` | Lane C | `api_check.py`, test results, validation notes, deployment options |
+| `deck/` | Lane C | Pitch deck PDF and video script |
+| `Dockerfile`, `docker-compose.yml`, `.env.example` | Lane C | One container on port 3000 |
