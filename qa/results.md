@@ -1,0 +1,78 @@
+# Test results (lane C)
+
+Run on **29 Nov 2026, about 6:05 pm IST** against `main` at `aeff461`, in Docker (`docker compose up --build`, no `.env`) on a Windows 11 laptop with Docker Desktop 29.8.0.
+Rerun: start the app, then `python qa/api_check.py` (standard library only; uses fresh random device IDs, so real entries are untouched).
+
+"Pass" below means the check was run through the HTTP API and passed. Nothing here covers the microphone, speech output or a phone. Those are in the last section and have not been run yet.
+
+## Summary
+| What | Result | How |
+|---|---|---|
+| Backend unit tests | 70 passed | `cd backend && python -m pytest -q`, Python 3.12.4 |
+| Acceptance test (docs/CONTRACT.md) | 8/8 steps pass | `qa/api_check.py`, HTTP |
+| Failure and edge cases | 20/21 pass | `qa/api_check.py`, HTTP |
+| Read-back accuracy, typed sentences | **24/25 = 96%** (target 95%) | `qa/api_check.py`, HTTP. n = 25, see the limits below |
+| Fresh clone, no `.env`, `docker compose up --build` | healthy, `/api/health` ok, `/` 200 | PR #10 check |
+
+## Acceptance test (CONTRACT.md), fresh device ID
+| Step | Expected | Result |
+|---|---|---|
+| 1. Log flow sentence | preview balance 600 | PASS |
+| 2. "Nahi, kharchi teen sau tha", then "Sahi hai" | 500, saved, total 500 | PASS |
+| 3. "Kal bhi Raju ke yahan kaam kiya tha", full day, 800, advance 0, confirm | draft is 28 Nov, added later; total 1300 | PASS |
+| 4. "Raju ne hazaar rupaye diye", confirm | 300 | PASS |
+| 5. "Kitne din kaam kiya?" | 2 full days | PASS |
+| 6. Start a draft, "cancel" | totals and rows unchanged | PASS |
+
+## Failure and edge cases
+| Case | Result |
+|---|---|
+| Nothing saved before "sahi hai" | PASS |
+| Two recognition failures open the tap form (one does not) | PASS |
+| Unclear words: asks again, saves nothing | PASS |
+| Missing rate: asks for the dihadi | PASS |
+| Missing contractor: asks who | PASS |
+| Rate 6000 (limit 5000) not accepted as is | PASS |
+| Payment above balance: warns, confirms again, balance goes to -400 (extra paid) | PASS |
+| राजू (Devanagari) and Raju (Roman) are one contractor | PASS |
+| Similar but different name (Raja after Raju): asks | PASS |
+| Second work entry, same contractor and date: asks edit or add | PASS |
+| "kal" with future tense is not read as yesterday | PASS |
+| Half day at odd rate 801: asks the half-day amount | PASS |
+| "Raju ka poora hisaab sunao": date-wise rows | PASS |
+| `GET /api/statement` with the contractor in Devanagari | PASS |
+| Demo seed marks rows demo; clear removes only demo rows | PASS |
+| Another device ID cannot see or delete entries | PASS |
+| Own entry can be deleted | PASS |
+| Empty or 101-character device ID rejected (400) | PASS |
+| Tap form fields reach read-back and save | PASS |
+| Repeat gives the same reply and saves nothing | PASS |
+| HTML tags typed into a name are not stored | **FAIL**: stored as `<b>raju</b>`. Filed as BUG (P1, lanes A and B) |
+
+## Read-back accuracy
+Metric (PLAN.md section 8): share of test sentences whose date, contractor and amounts are correct after read-back. Here a sentence passes only if the **first** reply is a read-back (`confirm`) with the right kind, date, contractor, shift, rate and kharchi (work) or amount (payment). A follow-up question counts as a miss, even if answering it would give the right entry.
+
+**24 of 25 correct (96%).** The miss:
+- "aaj Ramesh ke site pe poora din, dihadi ek hazaar" gets rate and shift right but asks "Kis thekedar ke saath?" because the contractor is not found before "ke site pe". Nothing wrong is saved; it costs one extra question. Filed as BUG (P1, lane A).
+
+Limits of this number:
+- 25 sentences, written by lane C from PLAN.md phrasing before reading `parser.py`. They are typed text, **not microphone transcripts**. Real hi-IN recognition output (qa/transcripts.md, B1) has not been collected yet, so the real-world figure is unknown.
+- Mix: 15 work entries and 10 payments. 11 in Devanagari, 11 in Roman Hinglish, 3 in English. 3 use "kal".
+- Use "96% on 25 typed sentences" in the deck, never "96% accuracy".
+
+## Human tests (not run yet: needs a person, a mic and Chrome)
+Fill in **Result** with what actually happened. Leave it blank if not tried.
+| # | Test | Device and browser | Result |
+|---|---|---|---|
+| H1 | Mic permission prompt on `http://localhost:3000`; allow, then deny; the deny message is clear | laptop, Chrome | |
+| H2 | Speak the log flow sentence in a quiet room; read-back matches what was said | laptop, Chrome | |
+| H3 | Speak the correction "Nahi, kharchi teen sau tha" | laptop, Chrome | |
+| H4 | Speak "Sahi hai"; entry appears in history | laptop, Chrome | |
+| H5 | Speak a payment and "Raju se kitna baaki hai?" | laptop, Chrome | |
+| H6 | Speak "Raju ka poora hisaab sunao"; statement is read aloud date by date | laptop, Chrome | |
+| H7 | Hindi speech output voice exists; if not, text still shows | laptop and phone | |
+| H8 | Same log sentence with background noise (TV, traffic recording, fan) at normal voice; count correct out of 5 tries | laptop, Chrome | |
+| H9 | Two failed tries in noise open the tap form | laptop, Chrome | |
+| H10 | Same flow on an Android phone over HTTPS (needs C2 or a tunnel) | phone, Chrome | |
+| H11 | Plain `http://<LAN IP>:3000` on the phone shows a clear mic-blocked message, not a dead button | phone, Chrome | |
+| H12 | Repeat and Cancel buttons | laptop, Chrome | |
