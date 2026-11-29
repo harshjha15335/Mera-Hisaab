@@ -46,10 +46,16 @@ def _db():
 
 
 def earned(e) -> int:
-    """earned = rate for a full day, rate // 2 for a half day."""
+    """earned = rate for a full day, rate // 2 for a half day.
+
+    For a half day at an odd rate the worker tells us the amount; it is stored in `amount`
+    (for work rows `amount` is only this half-day figure; payments are separate rows).
+    """
     if e["kind"] != "work" or not e["rate"]:
         return 0
-    return e["rate"] if e["shift"] != "half" else e["rate"] // 2
+    if e["shift"] != "half":
+        return e["rate"]
+    return e["amount"] if e["amount"] is not None else e["rate"] // 2
 
 
 def _row(r):
