@@ -128,6 +128,17 @@ def _next_step(s, device_id, today):
         return _resp(s, "need_field", f"दिहाड़ी {bad} सही नहीं लगती। 1 से {MAX_RATE} के बीच बोलिए।",
                      f"Dihadi {bad} sahi nahi lagti. 1 se {MAX_RATE} ke beech boliye.",
                      draft=_public(d), missing="rate")
+    if d["kind"] == "work":
+        # Half day at an odd rate: rate // 2 would lose a rupee, so ask (CONTRACT.md rules).
+        if d.get("shift") != "half" or d["rate"] % 2 == 0:
+            d["amount"] = None
+        elif d.get("amount") is None or not (1 <= d["amount"] <= d["rate"]):
+            d["amount"] = None
+            lo = d["rate"] // 2
+            return _resp(s, "need_field", f"आधे दिन के कितने रुपये? {lo} या {lo + 1}?",
+                         f"Aadhe din ke kitne rupaye? {lo} ya {lo + 1}?", draft=_public(d), missing="amount",
+                         choices=[{"label": str(lo), "value": str(lo)},
+                                  {"label": str(lo + 1), "value": str(lo + 1)}])
     if (d.get("advance") or 0) < 0 or (d.get("amount") or 0) < 0:
         return _resp(s, "error", "रकम माइनस नहीं हो सकती।", "Rakam minus nahi ho sakti.", draft=_public(d))
     note = ("", "")
@@ -369,6 +380,12 @@ def handle(req: dict) -> dict:
         un = list(p["untagged"])
         if d["kind"] == "payment" and un and "amount" not in f:
             f["amount"] = un.pop(0)
+        if d["kind"] == "work":
+            if s["missing"] == "amount":          # answering "aadhe din ke kitne?"
+                if "amount" not in f and un:
+                    f["amount"] = un.pop(0)
+            elif "amount" in f:                   # "aath sau mile" while a rate is asked
+                un.insert(0, f.pop("amount"))
         if d["kind"] == "work" and un:
             if s["missing"] == "rate" and "rate" not in f:
                 f["rate"] = un.pop(0)
