@@ -37,7 +37,12 @@
   const synth = window.speechSynthesis;
   let voices = [];
   function loadVoices() { voices = synth ? synth.getVoices() : []; showVoiceInfo(); }
-  const hindiVoice = () => voices.find((v) => v.lang === "hi-IN") || voices.find((v) => v.lang && v.lang.startsWith("hi"));
+  // Most natural Hindi voice first (#42): Edge "Natural" neural voices, then Google's, then any hi-IN, then any hi*
+  const hindiVoice = () => {
+    const hi = voices.filter((v) => v.lang && v.lang.replace("_", "-").toLowerCase().startsWith("hi"));
+    return hi.find((v) => /natural/i.test(v.name)) || hi.find((v) => /google/i.test(v.name))
+      || hi.find((v) => v.lang.replace("_", "-") === "hi-IN") || hi[0];
+  };
   const indianEnVoice = () => voices.find((v) => v.lang === "en-IN");
   function showVoiceInfo() {
     const el = $("voiceInfo"); if (!el) return;
@@ -193,9 +198,9 @@
     if (s && (r.state === "confirm" || r.state === "saved" || r.state === "answer")) {
       if (r.state === "confirm" && d && d.kind === "work") {
         html += card("Kamaaye", rupee(s.earned), "money");
-        html += card("Is entry ka baaki", rupee(s.balance), "big");
+        html += card("Is entry ka baaki", rupee(s.balance), "big due");
       } else if (r.state !== "confirm") {
-        html += card((s.contractor ? esc(s.contractor) + " se " : "") + "kul baaki", rupee(s.balance), "big");
+        html += card((s.contractor ? esc(s.contractor) + " se " : "") + "kul baaki", rupee(s.balance), "big due");
         html += card("Kamaaye", rupee(s.earned), "money");
         html += card("Kharchi + mile", rupee(s.advances + s.payments), "money");
       }
@@ -204,7 +209,7 @@
     $("notConfirmed").hidden = !(d || s);
 
     $("rows").innerHTML = (r.rows || []).map((row) => {
-      if (row.kind === "total") return `<div class="row"><span>${esc(row.contractor)}</span><span class="bal">${rupee(row.balance)}</span></div>`;
+      if (row.kind === "total") return `<div class="row"><span>${esc(row.contractor)}</span><span class="bal due">${rupee(row.balance)}</span></div>`;
       const what = row.kind === "work"
         ? `${SHIFT[row.shift] || ""} · ${rupee(row.earned)}${row.advance ? " · kharchi " + rupee(row.advance) : ""}`
         : `Mile ${rupee(row.payment)}`;
@@ -270,7 +275,7 @@
       const st = await api("/api/statement?device_id=" + encodeURIComponent(deviceId));
       const last = {};
       (st.rows || []).forEach((r) => { last[r.contractor] = r.balance; });
-      $("totals").innerHTML = Object.entries(last).map(([name, bal]) => card(esc(name) + " se baaki", rupee(bal), "big")).join("");
+      $("totals").innerHTML = Object.entries(last).map(([name, bal]) => card(esc(name) + " se baaki", rupee(bal), "big due")).join("");
     } catch { $("totals").innerHTML = ""; }
     $("entryList").innerHTML = "";
     es.forEach((e) => {
@@ -280,7 +285,7 @@
         ? `${esc(e.contractor)} · ${SHIFT[e.shift] || ""}${e.site ? " · " + esc(e.site) : ""}`
         : `${esc(e.contractor)} se paise mile`;
       const amt = e.kind === "work" ? `${rupee(e.earned)}<small>Kamaaye</small>` : `${rupee(e.amount)}<small>Mile</small>`;
-      li.innerHTML = `<span class="main">${main}</span><span class="amt ${e.kind === "payment" ? "minus" : ""}">${amt}</span>
+      li.innerHTML = `<span class="main">${main}</span><span class="amt ${e.kind === "payment" ? "got" : ""}">${amt}</span>
         <span class="meta">${esc(fmtDate(e.date))}${e.kind === "work" ? ` · rate ${rupee(e.rate)}${e.advance ? " · kharchi " + rupee(e.advance) : ""}` : ""}
         ${e.added_later ? '<span class="chip">Baad mein joda</span>' : ""}${e.demo ? '<span class="chip">Demo</span>' : ""}
         <span class="chip">Not confirmed by contractor</span></span>`;
