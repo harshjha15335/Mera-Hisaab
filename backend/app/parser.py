@@ -21,7 +21,7 @@ HISAB = _n("hisab hisaab hisaabkitaab statement")
 TELL = _n("sunao batao dikhao bolo pura sara poora saara full")
 PAY_VERB = _n("diye diya die dia de mile mila mil paid pay payment gave received got chukaya diyaa")
 WORK = _n("kaam kam dihadi dihari shift worked work majduri mazduri mazdoori majdoori")
-ADVANCE = _n("kharchi kharcha kharchee advance udhar udhaar peshgi pesgi")
+ADVANCE = _n("kharchi kharcha kharchee advance advans edvans edavans adavans udhar udhaar peshgi pesgi")
 RATE = _n("dihadi dihari rate roz rozana daily majduri mazduri mazdoori majdoori wage wages")
 FILLER = _n("rupaye rupaiye rupay rupees rupee rs ka ki ke ko mila mile tha thi the hai rupaya diya diye per ek")
 FULL = _n("pura pure puri poora poore full")
@@ -29,14 +29,15 @@ HALF = _n("adha adhe adhi aadha aadhe aadhi half")
 PAST = _n("tha thi the kiya kia kari kiye mila mile diye diya did worked was were had got")
 TODAY = _n("aaj aj today")
 YESTERDAY = _n("kal yesterday")
-DAY_BEFORE = _n("parson parso")
+DAY_BEFORE = _n("parson parso parason parasom parsom parsun")
 TARIKH = _n("tarikh tareekh tarik date")
 CONTRACTOR_MARK = _n("thekedar thekedaar thekedaar contractor")
 HONORIFIC = _n("bhai ji sahab saheb seth sir babu bhaiya")
-AFTER_KE = _n("sath saath yahan yaha yahaan pas paas liye")
+AFTER_KE = _n("sath saath yahan yaha yahaan pas paas liye site sait said")   # "Ramesh ke site pe"
 POSTPOS = _n("ne se ka ki ko")
 EN_BEFORE = _n("with for from by")
-SITE_WORD = _n("sector sektar site phase block blok plot gali tower mall colony nagar vihar")
+SITE_WORD = _n("sector sektar site sait said phase block blok plot gali tower mall colony nagar vihar")
+GENERIC_SITE = _n("site sait said")   # "साइड" is how speech often writes "site"
 SITE_POST = _n("mein men me main par pe")
 STOP = _n(
     "aaj aj kal parson maine main mai mein men me hum ham hamne mujhe mera meri mere usne unhone uska "
@@ -44,7 +45,7 @@ STOP = _n(
     "poora pura aadha adha full half day rate dihadi kharchi advance ne se ka ki ko ke the tha thi hai "
     "bhi aur and i we he she it the a an is was my me to of in at on today yesterday payment balance "
     "baki hisab kiya kia diya diye mila mile rupaye rs paise paisa jo ek wala wale vala kaun kis ye yeh "
-    "vo wo usse unse sath saath yahan pas liye kya kab"
+    "vo wo usse unse sath saath yahan pas liye kya kab sait said"
 )
 
 
@@ -91,9 +92,15 @@ def _site(raw, toks, used):
             idx = [i]
             if i + 1 < len(toks) and (toks[i + 1].isdigit() or re.fullmatch(r"[a-z]\d*", toks[i + 1])):
                 idx.append(i + 1)
+            elif i + 1 < len(toks) and (i + 1) not in used and find_numbers([toks[i + 1]]) \
+                    and find_numbers([toks[i + 1]])[0][0] < 100:
+                # "सेक्टर चौदह" -> "Sector 14"
+                return {i, i + 1}, f"{display_name(raw[i])} {find_numbers([toks[i + 1]])[0][0]}"
             if i > 0 and toks[i - 1] not in STOP and toks[i - 1] not in SITE_POST and (i - 1) not in used \
                     and not toks[i - 1].isdigit() and len(idx) == 1:
                 idx.insert(0, i - 1)      # "DLF phase", "Rohini sector"
+            if idx == [i] and t in GENERIC_SITE:
+                continue                  # a bare "site" names no place: "Ramesh ke site pe"
             return set(idx), display_name(" ".join(raw[k] for k in idx))
     for i, t in enumerate(toks):
         if t in SITE_POST or (t == "at" and i + 1 < len(toks)):
@@ -150,9 +157,10 @@ def parse(text: str, today: dt.date, expecting: str | None = None) -> dict:
     tset = set(toks)
     t_today, t_yest, t_before = _dates(today)
     out = {"intent": "unknown", "fields": {}, "untagged": [], "date_unclear": False, "backfill": False,
-           "raw": text}
+           "advance_word": False, "raw": text}
     if not toks:
         return out
+    out["advance_word"] = bool(tset & ADVANCE)
     f = out["fields"]
 
     # simple replies

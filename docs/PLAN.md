@@ -75,7 +75,7 @@ Trade-offs to say out loud:
 - Contractor names must match across scripts (राजू and Raju).
 
 ## 8. Judging approach
-The official Round 2 weights were not shown on the dashboard when this was written. The percentages below come from our reference slide (@askyukta), used only as a checklist.
+The official rules (section 16) publish no judging weights. The percentages below come from our reference slide (@askyukta), used only as a checklist.
 | Slide criterion | Weight | What we show | Owner |
 |---|---|---|---|
 | Technical execution: core works live | 25% | Real mic to saved entry, no mocks | A, B |
@@ -117,15 +117,15 @@ Status as of 29 Nov. Base is PR #3 (merged). "Tested" means automated tests or A
 | B5 | History screen, sample sentences, tap form | every flow testable without mic | B4 | 7 pm | Built in PR #3; typed and tap flows reach the API |
 | B6 | Statement view, Demo Mode badge, errors | no dead ends | A5 | 11 pm | Partly built: Demo badge present; statement view to check |
 | B7 | Test on a phone and in noise | results written down | C2 | 30 Nov 10 am | Lane B to update |
-| C1 | Harden Docker, .env.example | fresh clone starts with no .env | A0 | 11 am | Dockerfile and compose exist; starts with no .env (cloud check). Laptop check pending |
-| C2 | Early HTTPS deployment (optional bonus, helps phone testing) | public URL shows main screen | C1 | 3 pm | Lane C to update |
-| C3 | Talk to 2-3 users; verify competitors; read rules incl. code ownership | notes in qa/validation.md, no personal data | - | 7 pm | Lane C to update |
-| C4 | Acceptance and failure testing; file BUG messages | qa/results.md | B4 | 11 pm | Lane C to update |
-| C5 | README: setup, diagram, limits | a new person can run it | C1 | 30 Nov 11 am | README from PR #3 exists; lane C to review |
-| C6 | Deck PDF | section 13 covered as selectable text | C3, C4 | 30 Nov 3 pm | Lane C to update |
-| C7 | Backup recording, then final video | 3 minutes or less, public or unlisted | features frozen | 30 Nov 4 pm | Lane C to update |
-| C8 | Fresh-clone test by a second person | works on another machine | all | 30 Nov 5 pm | Lane C to update |
-| C9 | Submission (Harsh clicks Submit) | all three say GO on the board | C6-C8 | 30 Nov 6 pm | Lane C to update |
+| C1 | Harden Docker, .env.example | fresh clone starts with no .env | A0 | 11 am | Done, PR #10: pinned base image, non-root, healthcheck, PORT; laptop fresh-clone check passed |
+| C2 | Early HTTPS deployment (optional bonus, helps phone testing) | public URL shows main screen | C1 | 3 pm | Options compared (qa/deploy.md, PR #13); nothing deployed. Phone tests via Cloudflare quick tunnel |
+| C3 | Talk to 2-3 users; verify competitors; read rules incl. code ownership | notes in qa/validation.md, no personal data | - | 7 pm | Partly: questions ready, competitors re-checked (MazdoorMitra is direct), PR #12. No conversations yet; rules link needed |
+| C4 | Acceptance and failure testing; file BUG messages | qa/results.md | B4 | 11 pm | Done, PR #11: acceptance 8/8, edge 20/21, read-back 24/25 typed; 2 BUGs filed. Mic tests H1-H12 for humans |
+| C5 | README: setup, diagram, limits | a new person can run it | C1 | 30 Nov 11 am | Done, PR #15: setup, status table, limits, privacy |
+| C6 | Deck PDF | section 13 covered as selectable text | C3, C4 | 30 Nov 3 pm | Draft, PR #16: 9 pages, text selectable. Rebuild after mic tests |
+| C7 | Backup recording, then final video | 3 minutes or less, public or unlisted | features frozen | 30 Nov 4 pm | Script done, PR #17. Recording waits for mic tests |
+| C8 | Fresh-clone test by a second person | works on another machine | all | 30 Nov 5 pm | Agent fresh-clone checklist passed (qa/checklist.md, PR #18). Second person still needed |
+| C9 | Submission (Harsh clicks Submit) | all three say GO on the board | C6-C8 | 30 Nov 6 pm | Not started |
 
 ## 11. Timeline (slide order: freeze, core, standout, integrate, deploy, freeze and submit)
 | When (IST) | Goal | Checkpoint on board |
@@ -150,7 +150,8 @@ Status as of 29 Nov. Base is PR #3 (merged). "Tested" means automated tests or A
 | 2:30-2:55 | What is built, what is not, trade-offs |
 Rehearse twice with a timer. Show only real behaviour.
 
-## 13. Deck contents (required by the dashboard; PDF, up to 30 pages and 10 MB, text is read, images are not)
+## 13. Deck contents (PDF; judges read the words, not the pictures, so every key point is text)
+Required by the rules (section 16): problem and solution, who it is for and how many, what it depends on and what happens if it gets costly or stops, launch plan. The rules pasted on 29 Nov name no page or size limit; the earlier "30 pages, 10 MB" is unconfirmed, so stay well under it.
 1. Problem and solution. 2. Users and how many there could be, with source and limits. 3. Alternatives. 4. How it works. 5. Dependencies: browser speech recognition and synthesis, hosting, Sarvam only if built, each with cost, what happens if it gets costly or stops (check current prices). 6. Launch plan: 20 workers at one labour chowk through a local contact or NGO (not yet arranged), then expand. 7. Measured results. 8. Privacy and limits.
 
 ## 14. Questions to prepare (Harsh owns technical ones)
@@ -166,11 +167,28 @@ Rehearse twice with a timer. Show only real behaviour.
 
 ## 15. Before Submit (submit works once)
 - [ ] Repo public; no secrets in history
-- [ ] Fresh clone: `docker compose up` shows the app at port 3000 with no .env
-- [ ] At least about 300 lines of our own code
+- [ ] Fresh clone: `docker compose up` shows the app at port 3000 with no .env (our app, not a default server page)
+- [ ] At least about 300 lines of our own code, written during the hackathon (not a lightly changed template)
 - [ ] README with setup and diagram; .env.example if any variable is used
 - [ ] YouTube link public or unlisted, 3 minutes or less, opens in incognito
 - [ ] Deck PDF under limits, text selectable
-- [ ] Live link (if given) opens in incognito and matches the repo; keep it up through evaluation
+- [ ] Live link (optional, small bonus, never counts against us) opens in incognito and matches the repo; keep it up through evaluation
+- [ ] A friend downloads the code from GitHub and starts it (C8)
 - [ ] All fields filled; all three posted GO
 Warning: a saved draft that is never submitted is submitted automatically at the deadline. Keep the draft's links correct. A verified submission cannot be changed.
+
+## 16. Official Round 2 rules (copied from the dashboard by Harsh, 29 Nov)
+Brief: a working voice-first prototype for India. The main task is done by speaking. One core flow that works end to end, not a full product. One submission per team, **only once, by 30 Nov, 11:59 pm**.
+
+1. **Code on GitHub**: we start your app from this code; if it does not start, the build cannot move ahead.
+   - Project public. Include `docker-compose.yml` so the app starts with one command.
+   - Expose a port in it (e.g. `3000:3000`); that port must show the app, not a default server page.
+   - Must start and show its main screen without any secret keys. A feature that needs a key may show "key not set".
+   - If environment variables are used, add `.env.example` with placeholders; the app must start without `.env`.
+   - Own code written during the hackathon, about 300 lines or more. A starter template with small changes fails.
+2. **Demo video on YouTube**: public or unlisted, 3 minutes or less, showing the product working.
+3. **Pitch deck (PDF)**: they read the words, not the pictures. Cover: (1) problem and solution, (2) who it is for and how many there could be, (3) what it depends on (voice tools, AI models, other services) and what happens if they get costly or stop working, (4) launch plan: first users and growth.
+4. **Live link (optional)**: a small bonus if it works; not having one never counts against you; self-hosted.
+- Tip from the rules: before submitting, have a friend download the code from GitHub and start it.
+- Dates: R2 results and finale shortlist 2 Dec; finale on campus 13 Dec.
+- The dashboard FAQ has answers we have not copied yet. Copy them here if they change anything: real-time voice and accuracy expectations, Docker Compose template, resubmission after a failed `docker compose up`, how long the repo and live link must stay up, whether the video must show live voice.
