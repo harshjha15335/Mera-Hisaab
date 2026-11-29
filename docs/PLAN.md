@@ -62,7 +62,7 @@ flowchart LR
   L --> DB[(SQLite)]
   API --> R[Reply text] --> V[Browser speech output]
 ```
-One container, one port (3000). FastAPI serves the built React app and the API.
+One container, one port (3000). FastAPI serves the frontend (plain HTML, CSS and JavaScript in frontend/, no build step, no framework) and the API.
 
 Trade-offs to say out loud:
 - Rules over an AI model: works with no key, predictable money, testable. Cost: understands fewer phrasings.
@@ -100,31 +100,32 @@ Swap lanes tonight if skills differ; ownership of folders moves with the lane.
 Lane A creates the first skeleton, including a minimal Dockerfile and compose file. After it merges, those pass to lane C. .gitignore: anyone may add lines.
 
 ## 10. Tasks
-| ID | Task | Done when | Needs | By (29 Nov unless noted) |
-|---|---|---|---|---|
-| A0 | Board issue, skeleton, stub /api/turn | docker compose up shows the page; stub replies | - | 1:30 am |
-| A1 | SQLite ledger and money rules | acceptance totals pass in tests | A0 | 11 am |
-| A2 | Parser: Hinglish, Devanagari, digits, number words | tests for every flow sentence pass | B1 | 1 pm |
-| A3 | Dialog: missing field, confirm, correct, cancel | log flow works through the API | A1, A2 | 3 pm |
-| A4 | Payment and balance | 500 to 1300 to 300 passes | A3 | 5 pm |
-| A5 | Payout statement, backfill, Demo Mode seed and clear | tests pass | A4 | 9 pm |
-| A6 | Ambiguous numbers, similar names, day count | tests pass | A4 | 11 pm |
-| B1 | Mic spike: record 20 real transcripts (hi-IN and en-IN) | qa/transcripts.md merged; board told | A0 | 10 am |
-| B2 | Main screen: mic, transcript, cards, state | works against stub | A0 | 1 pm |
-| B3 | Speech output, Repeat, Cancel | replies spoken or shown | B2 | 2 pm |
-| B4 | Connect real API | voice to saved entry on a laptop | A3, B3 | 3 pm |
-| B5 | History screen, sample sentences, tap form | every flow testable without mic | B4 | 7 pm |
-| B6 | Statement view, Demo Mode badge, errors | no dead ends | A5 | 11 pm |
-| B7 | Test on a phone and in noise | results written down | C2 | 30 Nov 10 am |
-| C1 | Harden Docker, .env.example | fresh clone starts with no .env | A0 | 11 am |
-| C2 | Early HTTPS deployment (optional bonus, helps phone testing) | public URL shows main screen | C1 | 3 pm |
-| C3 | Talk to 2-3 users; verify competitors; read rules incl. code ownership | notes in qa/validation.md, no personal data | - | 7 pm |
-| C4 | Acceptance and failure testing; file BUG messages | qa/results.md | B4 | 11 pm |
-| C5 | README: setup, diagram, limits | a new person can run it | C1 | 30 Nov 11 am |
-| C6 | Deck PDF | section 13 covered as selectable text | C3, C4 | 30 Nov 3 pm |
-| C7 | Backup recording, then final video | 3 minutes or less, public or unlisted | features frozen | 30 Nov 4 pm |
-| C8 | Fresh-clone test by a second person | works on another machine | all | 30 Nov 5 pm |
-| C9 | Submission (Harsh clicks Submit) | all three say GO on the board | C6-C8 | 30 Nov 6 pm |
+Status as of 29 Nov. Base is PR #3 (merged). "Tested" means automated tests or API checks that were run. Mic and speech output stay untested until a human tries them on a device.
+| ID | Task | Done when | Needs | By (29 Nov unless noted) | Status |
+|---|---|---|---|---|---|
+| A0 | Board issue, skeleton, stub /api/turn | docker compose up shows the page; stub replies | - | 1:30 am | Done (PR #3 replaced the PR #2 skeleton) |
+| A1 | SQLite ledger and money rules | acceptance totals pass in tests | A0 | 11 am | Done, tested |
+| A2 | Parser: Hinglish, Devanagari, digits, number words | tests for every flow sentence pass | B1 | 1 pm | Done for flow sentences, tested; waiting for qa/transcripts.md (B1) |
+| A3 | Dialog: missing field, confirm, correct, cancel | log flow works through the API | A1, A2 | 3 pm | Done, tested; fixes in PRs #4-#7 |
+| A4 | Payment and balance | 500 to 1300 to 300 passes | A3 | 5 pm | Done, acceptance test passes |
+| A5 | Payout statement, backfill, Demo Mode seed and clear | tests pass | A4 | 9 pm | Done: statement by typed sentence and GET /api/statement checked on Demo data; backfill and demo seed/clear tested |
+| A6 | Ambiguous numbers, similar names, day count | tests pass | A4 | 11 pm | Mostly done: similar names, day count, dihadi-or-kharchi choice. More ambiguous-number cases after B1 |
+| B1 | Mic spike: record 20 real transcripts (hi-IN and en-IN) | qa/transcripts.md merged; board told | A0 | 10 am | Not started (qa/transcripts.md missing) |
+| B2 | Main screen: mic, transcript, cards, state | works against stub | A0 | 1 pm | Built in PR #3; page loads, mic untested |
+| B3 | Speech output, Repeat, Cancel | replies spoken or shown | B2 | 2 pm | Built in PR #3; speech output untested |
+| B4 | Connect real API | voice to saved entry on a laptop | A3, B3 | 3 pm | Built in PR #3; voice to saved entry untested |
+| B5 | History screen, sample sentences, tap form | every flow testable without mic | B4 | 7 pm | Built in PR #3; typed and tap flows reach the API |
+| B6 | Statement view, Demo Mode badge, errors | no dead ends | A5 | 11 pm | Partly built: Demo badge present; statement view to check |
+| B7 | Test on a phone and in noise | results written down | C2 | 30 Nov 10 am | Lane B to update |
+| C1 | Harden Docker, .env.example | fresh clone starts with no .env | A0 | 11 am | Dockerfile and compose exist; starts with no .env (cloud check). Laptop check pending |
+| C2 | Early HTTPS deployment (optional bonus, helps phone testing) | public URL shows main screen | C1 | 3 pm | Lane C to update |
+| C3 | Talk to 2-3 users; verify competitors; read rules incl. code ownership | notes in qa/validation.md, no personal data | - | 7 pm | Lane C to update |
+| C4 | Acceptance and failure testing; file BUG messages | qa/results.md | B4 | 11 pm | Lane C to update |
+| C5 | README: setup, diagram, limits | a new person can run it | C1 | 30 Nov 11 am | README from PR #3 exists; lane C to review |
+| C6 | Deck PDF | section 13 covered as selectable text | C3, C4 | 30 Nov 3 pm | Lane C to update |
+| C7 | Backup recording, then final video | 3 minutes or less, public or unlisted | features frozen | 30 Nov 4 pm | Lane C to update |
+| C8 | Fresh-clone test by a second person | works on another machine | all | 30 Nov 5 pm | Lane C to update |
+| C9 | Submission (Harsh clicks Submit) | all three say GO on the board | C6-C8 | 30 Nov 6 pm | Lane C to update |
 
 ## 11. Timeline (slide order: freeze, core, standout, integrate, deploy, freeze and submit)
 | When (IST) | Goal | Checkpoint on board |
