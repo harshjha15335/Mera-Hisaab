@@ -271,8 +271,10 @@ def _statement(s, device_id, key, today):
 
 def _daycount(s, device_id, today):
     c = ledger.day_count(device_id, today)
-    say = f"पिछले 365 दिन में {c['full']} पूरे दिन और {c['half']} आधे दिन का काम लिखा है।"
-    show = f"Pichhle 365 din mein {c['full']} poore din aur {c['half']} aadhe din ka kaam likha hai."
+    full_hi, full_en = ("पूरा", "poora") if c["full"] == 1 else ("पूरे", "poore")
+    half_hi, half_en = ("आधा", "aadha") if c["half"] == 1 else ("आधे", "aadhe")
+    say = f"पिछले 365 दिन में {c['full']} {full_hi} दिन और {c['half']} {half_hi} दिन का काम लिखा है।"
+    show = f"Pichhle 365 din mein {c['full']} {full_en} din aur {c['half']} {half_en} din ka kaam likha hai."
     return _resp(s, "answer", say, show, summary=None)
 
 
