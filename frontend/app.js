@@ -193,7 +193,7 @@
         html += card("Kamaaye", rupee(s.earned));
         html += card("Is entry ka baaki", rupee(s.balance), "big");
       } else if (r.state !== "confirm") {
-        html += card((s.contractor ? s.contractor + " se " : "") + "kul baaki", rupee(s.balance), "big");
+        html += card((s.contractor ? esc(s.contractor) + " se " : "") + "kul baaki", rupee(s.balance), "big");
         html += card("Kamaaye", rupee(s.earned));
         html += card("Kharchi + mile", rupee(s.advances + s.payments));
       }
