@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mera Hisaab: pitch deck</title>
+<!-- Source of deck/Mera-Hisaab-deck.pdf. Build: deck/build.ps1. Every number here must match qa/results.md or a cited source. -->
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  :root { --ink: #16211c; --muted: #5b6b63; --accent: #1f8a5b; --soft: #e9f5ef; --line: #cfdcd5; --warn: #9a5b00; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; font-family: "Segoe UI", "Nirmala UI", Arial, sans-serif; color: var(--ink); }
+  .slide { width: 13.333in; height: 7.5in; padding: 0.6in 0.75in 0.5in; position: relative; page-break-after: always; overflow: hidden; }
+  .slide:last-child { page-break-after: auto; }
+  .kicker { color: var(--accent); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 13pt; margin: 0 0 6px; }
+  h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 18px; letter-spacing: -.01em; }
+  h2 { font-size: 16pt; margin: 0 0 8px; }
+  p, li { font-size: 15pt; line-height: 1.4; }
+  ul { margin: 6px 0 0; padding-left: 1.1em; }
+  li { margin: 0 0 6px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 11.5pt; }
+  .src { position: absolute; left: .75in; right: .75in; bottom: .38in; font-size: 9.5pt; color: var(--muted); line-height: 1.35; }
+  .foot { position: absolute; right: .75in; top: .3in; font-size: 10pt; color: var(--muted); }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45in; }
+  .cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3in; }
+  .box { background: var(--soft); border-radius: 12px; padding: 16px 20px; }
+  .box.plain { background: none; border: 1.5px solid var(--line); }
+  .big { font-size: 40pt; font-weight: 800; color: var(--accent); line-height: 1; margin: 4px 0 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5pt; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); line-height: 1.3; }
+  th { font-size: 11pt; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; border-bottom: 2px solid var(--ink); }
+  .tag { display: inline-block; font-size: 10pt; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+  .ok { background: #d7f0e3; color: #126b43; } .no { background: #fde9d6; color: var(--warn); } .na { background: #eceff1; color: #455a64; }
+  .flow { display: flex; align-items: stretch; gap: 10px; margin: 10px 0 18px; }
+  .flow div { flex: 1; border: 1.5px solid var(--accent); border-radius: 10px; padding: 10px 12px; font-size: 12.5pt; line-height: 1.3; }
+  .flow div b { display: block; font-size: 13.5pt; margin-bottom: 3px; }
+  .flow .arrow { flex: 0 0 auto; border: 0; padding: 0; align-self: center; font-size: 20pt; color: var(--accent); }
+  .title { background: var(--accent); color: #fff; }
+  .title h1 { font-size: 54pt; margin-top: 1.2in; }
+  .title p { font-size: 20pt; max-width: 9.5in; }
+  .title .kicker, .title .muted, .title .src { color: #d9f2e6; }
+  .say { font-family: "Segoe UI", "Nirmala UI", sans-serif; font-style: italic; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title">
+  <p class="kicker">Theme: Public infrastructure and civic services</p>
+  <h1>Mera Hisaab</h1>
+  <p>A voice diary where a daily-wage construction worker logs work days, advances and payments in Hindi or Hinglish, hears every entry read back, corrects it by voice, and asks <span class="say">"Kitna baaki hai?"</span></p>
+  <p class="muted" style="font-size:15pt;margin-top:0.5in">Harsh · Pavit · Aarush &nbsp;|&nbsp; Code: github.com/harshjha15335/Mera-Hisaab</p>
+  <div class="src">Prototype. Every entry is the worker's own record, labelled "not confirmed by contractor". Figures in this deck: measured on 29 Nov 2026 (see slide 8) or cited.</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="foot">Mera Hisaab · 2</div>
+  <p class="kicker">1 · Problem and solution</p>
+  <h1>The only account of the work is often the employer's</h1>
+  <div class="cols">
+    <div>
+      <h2>Problem</h2>
+      <ul>
+        <li>A worker hired at a labour chowk works for many contractors, often on daily cash with advances (kharchi) in between.</li>
+        <li>"Workers rarely keep an adequate, written record of the tasks performed by them." Without one, a dispute about days or amounts is the worker's memory against the contractor's book.</li>
+        <li>Typing is slow or hard for many workers.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h2>Solution</h2>
+      <ul>
+        <li>Tap one button and speak: <span class="say">"Aaj Raju ke saath Sector 14 mein poora din, aath sau dihadi, do sau kharchi."</span></li>
+        <li>The app reads it back with the money worked out, takes a spoken correction, and saves only after <span class="say">"sahi hai"</span>.</li>
+        <li>At payout: <span class="say">"Raju ka poora hisaab sunao"</span> reads every date and the balance.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">Quote: India Exclusion Report, chapter "Protection of Wages", Aajeevika Bureau, p. 270 (PDF p. 10). aajeevika.org/wp-content/uploads/2023/10/India-Exclusion-Report_Protection-of-Wages.pdf</div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="foot">Mera Hisaab · 3</div>
+  <p class="kicker">2 · Users and how many</p>
+  <h1>Daily-wage construction workers who change contractors</h1>
+  <div class="cols">
+    <div class="box">
+      <div class="big">~5.7 crore</div>
+      <p style="margin-top:0">construction workers registered with state Building and Other Construction Workers welfare boards, as on 30 June 2024.</p>
+    </div>
+    <div>
+      <h2>Limits of that number</h2>
+      <ul>
+        <li>It is <b>context, not our market</b>. Registered is not the same as daily-wage, and many workers are not registered at all.</li>
+        <li>Our user needs a smartphone, internet and a supported browser. We have no figure yet for how many have all three.</li>
+        <li>First target is small and countable: 20 workers at one labour chowk (slide 7).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="src">Source: Ministry of Labour &amp; Employment, PIB release, 21 Aug 2024: "around 5.7 crore workers registered with Building and Construction Workers Welfare Boards ... as on 30th June 2024". pib.gov.in/PressReleaseIframePage.aspx?PRID=2047450</div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="foot">Mera Hisaab · 4</div>
+  <p class="kicker">3 · Alternatives</p>
+  <h1>Most tools keep the contractor's book. One is close to ours.</h1>
+  <table>
+    <tr><th style="width:22%">Alternative</th><th>What it does</th><th style="width:14%">Whose record</th><th style="width:26%">Limit for our user</th></tr>
+    <tr><td>Memory or a paper note</td><td>Free</td><td>Worker</td><td>No running total; lost or disputed</td></tr>
+    <tr><td>HajriBook, WorkPe, Labor Khata</td><td>Attendance, wages, advances, salary slips. HajriBook: 10K+ downloads, free</td><td>Contractor</td><td>The worker is a row in someone else's app</td></tr>
+    <tr><td>MazdoorMitra (open source, Nov 2026)</td><td>Voice-first wage ledger in Hindi and Hinglish, advances, PDF statements, PIN login. Uses Gnani AI speech-to-text, an LLM and text-to-speech</td><td>Worker</td><td>Closest to us. Built on an AI speech and language stack; worker-reported and unverified, like ours</td></tr>
+  </table>
+  <div class="box" style="margin-top:16px">
+    <p style="margin:0"><b>We do not claim to be first or only.</b> What we show in the demo: the core flow runs with <b>no API key and no AI model</b>; every entry is <b>read back and corrected by voice</b>; it <b>asks</b> when a field is missing or a name looks similar; the payout statement is <b>read aloud date by date</b>.</p>
+  </div>
+  <div class="src">Checked 29 Nov 2026 on the Google Play listings and github.com/dwivedyarvind67/MajdoorMitra. Details: qa/validation.md.</div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="foot">Mera Hisaab · 5</div>
+  <p class="kicker">4 · How it works</p>
+  <h1>Rules, not a model. Nothing is saved until the worker agrees.</h1>
+  <div class="flow">
+    <div><b>Speak or type</b>Chrome speech recognition (hi-IN), typed text, or a tap form</div>
+    <div class="arrow">→</div>
+    <div><b>1. Rules parser</b>Hinglish, Devanagari, digits and number words: "साढ़े सात सौ" = 750</div>
+    <div class="arrow">→</div>
+    <div><b>2. Dialog</b>Asks for a missing rate, contractor or shift; offers choices when unsure</div>
+    <div class="arrow">→</div>
+    <div><b>3. Ledger</b>SQLite, whole rupees, saves only after "sahi hai"</div>
+    <div class="arrow">→</div>
+    <div><b>Reply</b>Text on screen and spoken by the browser</div>
+  </div>
+  <div class="cols">
+    <div>
+      <h2>Example</h2>
+      <table class="small">
+        <tr><td class="say">"...poora din, aath sau dihadi, do sau kharchi"</td><td>Raju, Sector 14, poora din, rate 800. Kamaaye 800, kharchi 200, baaki 600. Sahi hai?</td></tr>
+        <tr><td class="say">"Nahi, kharchi teen sau tha"</td><td>Reads the whole entry again, baaki 500</td></tr>
+        <tr><td class="say">"Sahi hai"</td><td>Save ho gaya. Raju ka kul baaki 500.</td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>Trade-offs</h2>
+      <ul class="small">
+        <li><b>Rules over an AI model:</b> works with no key, money is predictable and testable. Cost: fewer phrasings understood, so it sometimes asks an extra question.</li>
+        <li><b>Browser speech over a paid API:</b> free, no key. Cost: needs Chrome and internet, and the browser vendor processes the audio.</li>
+        <li>One Docker container, one port. FastAPI serves the API and a plain HTML/JS page.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="foot">Mera Hisaab · 6</div>
+  <p class="kicker">5 · Dependencies and cost</p>
+  <h1>Each dependency, what it costs, and what happens if it stops</h1>
+  <table>
+    <tr><th style="width:20%">Dependency</th><th style="width:24%">Cost today</th><th>If it gets costly or stops</th></tr>
+    <tr><td>Browser speech recognition (Chrome)</td><td>Free to us. Chrome sends audio to a server-based service</td><td>Typing and the tap form still work. Paid fallback: Sarvam speech-to-text at ₹0.49 per minute (pay as you go, excl. GST), ₹100 free credits. <b>Not built.</b></td></tr>
+    <tr><td>Browser speech output</td><td>Free, uses voices on the device</td><td>If no Hindi voice exists, the reply is still shown as text</td></tr>
+    <tr><td>Hosting</td><td>Local Docker: free. Free cloud tiers exist (Koyeb, Render) with sleep and no persistent disk</td><td>Small paid instance plus a managed database for real use. Price not yet chosen</td></tr>
+    <tr><td>Database (SQLite)</td><td>Free, inside the container</td><td>Move to a managed database when there are accounts</td></tr>
+    <tr><td>AI model or LLM</td><td colspan="2">None. Money and parsing never depend on a model</td></tr>
+  </table>
+  <p class="small muted" style="margin-top:12px">Estimate if the Sarvam fallback were used: 3 entries a day × about 10 seconds × 30 days ≈ 15 minutes a month ≈ ₹7.35 per worker per month. This is a calculation, not a measurement.</p>
+  <div class="src">Prices checked 29 Nov 2026: docs.sarvam.ai/api/pricing · developer.mozilla.org/docs/Web/API/SpeechRecognition · koyeb.com/docs/reference/instances · render.com/docs/free</div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="foot">Mera Hisaab · 7</div>
+  <p class="kicker">6 · Launch plan</p>
+  <h1>20 workers at one labour chowk, then expand</h1>
+  <div class="cols3">
+    <div class="box"><h2>Weeks 1–2</h2><ul class="small"><li>Find a local contact or NGO at one chowk. <b>Not yet arranged.</b></li><li>Run the 6 interview questions with consent; fix the top phrasing misses.</li><li>Collect real mic transcripts in noise.</li></ul></div>
+    <div class="box"><h2>Weeks 3–6</h2><ul class="small"><li>20 workers use it free on their own phones.</li><li>Measure: entries per week, corrections per entry, read-back accuracy on real speech, how many still use it after 4 weeks.</li></ul></div>
+    <div class="box"><h2>After</h2><ul class="small"><li>Add accounts, a managed database and a paid speech fallback only if usage justifies it.</li><li>Expand chowk by chowk through the same partner.</li></ul></div>
+  </div>
+  <div class="box plain" style="margin-top:20px">
+    <p style="margin:0"><b>Who pays is unproven.</b> Workers use it free. Our hypothesis: an NGO or a welfare-board partner sponsors it, because a worker's own record helps in wage disputes. The India Exclusion Report recommends that Labour Courts accept "workers' informal records of their work and payments due to them".</p>
+  </div>
+  <div class="src">Quote: India Exclusion Report, "Protection of Wages", Aajeevika Bureau, p. 289 (PDF p. 29).</div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="foot">Mera Hisaab · 8</div>
+  <p class="kicker">7 · Measured results</p>
+  <h1>What we ran, and what we have not measured yet</h1>
+  <div class="cols">
+    <table>
+      <tr><th>Test (29 Nov 2026)</th><th style="width:28%">Result</th></tr>
+      <tr><td>Backend unit tests</td><td><span class="tag ok">70 pass</span></td></tr>
+      <tr><td>Acceptance test through the API: log 600, correct 500, backfill 1300, payment 300, 2 days, cancel</td><td><span class="tag ok">8 / 8</span></td></tr>
+      <tr><td>Failure and edge cases through the API</td><td><span class="tag ok">20 / 21</span> one bug filed</td></tr>
+      <tr><td>Read-back correct on first try, 25 typed sentences (Devanagari, Hinglish, English)</td><td><span class="tag ok">24 / 25 = 96%</span> target 95%</td></tr>
+      <tr><td>Fresh clone, no .env, docker compose up</td><td><span class="tag ok">healthy</span></td></tr>
+    </table>
+    <div>
+      <h2>Not measured yet</h2>
+      <ul class="small">
+        <li><span class="tag no">untested</span> Real microphone input and accuracy on real speech</li>
+        <li><span class="tag no">untested</span> Noise, phones, speech output voices</li>
+        <li><span class="tag no">not done</span> Conversations with workers: <b>not yet validated with workers</b></li>
+      </ul>
+      <p class="small muted">The 96% is on typed sentences we wrote ourselves (n = 25). It is not an accuracy figure for speech.</p>
+    </div>
+  </div>
+  <div class="src">Method and full list: qa/results.md and qa/api_check.py in the repository.</div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="foot">Mera Hisaab · 9</div>
+  <p class="kicker">8 · Privacy and limits</p>
+  <h1>Honest about what it is</h1>
+  <div class="cols">
+    <div>
+      <h2>Privacy</h2>
+      <ul class="small">
+        <li>We store <b>no audio</b>. Chrome's speech service processes the voice; typing avoids it.</li>
+        <li>The server keeps only confirmed entries: date, contractor, site, shift, rate, kharchi, payment. No worker name, phone number or location.</li>
+        <li>No third-party scripts or analytics in the page.</li>
+        <li>Each entry can be deleted.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Limits</h2>
+      <ul class="small">
+        <li>Entries are tied to a random device ID in the browser. <b>That is not a login and not secure.</b></li>
+        <li>The record is the worker's own account, labelled "not confirmed by contractor". It is not proof and not a document for welfare-board registration.</li>
+        <li>Understands fewer phrasings than an AI model; asks when unsure.</li>
+        <li>Needs Chrome and internet for voice.</li>
+        <li>Not built: PIN lock, paid speech fallback, welfare self-certificate view.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
