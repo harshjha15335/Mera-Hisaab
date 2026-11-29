@@ -118,6 +118,37 @@ SMALL = {
     "eighty": 80, "ninety": 90,
 }
 SMALL = {k: v for k, v in SMALL.items() if v is not None}
+
+# 11 to 99, as "word value" pairs, in Devanagari and common Roman spellings.
+# 60 is left out on purpose: साठ (60) and साथ ("with") romanize the same, and "saath sau" means 700.
+NUMBER_WORDS_DEVA = """
+ग्यारह 11 बारह 12 तेरह 13 चौदह 14 पंद्रह 15 पन्द्रह 15 सोलह 16 सत्रह 17 अठारह 18 उन्नीस 19 बीस 20
+इक्कीस 21 बाईस 22 तेईस 23 चौबीस 24 पच्चीस 25 छब्बीस 26 सत्ताईस 27 अट्ठाईस 28 उनतीस 29 तीस 30
+इकतीस 31 बत्तीस 32 तैंतीस 33 चौंतीस 34 पैंतीस 35 छत्तीस 36 सैंतीस 37 अड़तीस 38 उनतालीस 39 चालीस 40
+इकतालीस 41 बयालीस 42 तैंतालीस 43 चवालीस 44 पैंतालीस 45 छियालीस 46 सैंतालीस 47 अड़तालीस 48 उनचास 49 पचास 50
+इक्यावन 51 बावन 52 तिरपन 53 चौवन 54 पचपन 55 छप्पन 56 सत्तावन 57 अट्ठावन 58 उनसठ 59
+इकसठ 61 बासठ 62 तिरसठ 63 चौंसठ 64 पैंसठ 65 छियासठ 66 सड़सठ 67 अड़सठ 68 उनहत्तर 69 सत्तर 70
+इकहत्तर 71 बहत्तर 72 तिहत्तर 73 चौहत्तर 74 पचहत्तर 75 छिहत्तर 76 सतहत्तर 77 अठहत्तर 78 उन्यासी 79 अस्सी 80
+इक्यासी 81 बयासी 82 तिरासी 83 चौरासी 84 पचासी 85 छियासी 86 सत्तासी 87 अट्ठासी 88 नवासी 89 नब्बे 90
+इक्यानवे 91 बानवे 92 तिरानवे 93 चौरानवे 94 पचानवे 95 छियानवे 96 सत्तानवे 97 अट्ठानवे 98 निन्यानवे 99
+"""
+NUMBER_WORDS_ROMAN = """
+gyarah 11 gyara 11 barah 12 bara 12 terah 13 tera 13 chaudah 14 chauda 14 chodah 14 pandrah 15 pandra 15
+solah 16 sola 16 satrah 17 satra 17 atharah 18 athara 18 unnis 19 unees 19 bees 20 ikkis 21 ikkees 21 bais 22 baees 22
+teis 23 tees 30 chaubis 24 chaubees 24 pachchis 25 pachis 25 pachees 25 chhabbis 26 chhabbees 26 sattais 27 sattaees 27
+atthais 28 athais 28 untis 29 untees 29 iktis 31 battis 32 battees 32 taintis 33 chautis 34 chauntis 34 paintis 35
+chhattis 36 saintis 37 adtis 38 artis 38 untalis 39 chalis 40 chalees 40 iktalis 41 bayalis 42 taintalis 43 chavalis 44
+paintalis 45 chhiyalis 46 saintalis 47 adtalis 48 artalis 48 unchas 49 pachas 50 pachaas 50 ikyavan 51 ikyawan 51
+bavan 52 baawan 52 tirpan 53 chauvan 54 chauwan 54 pachpan 55 chhappan 56 sattavan 57 sattawan 57 atthavan 58 unsath 59
+iksath 61 basath 62 tirsath 63 chausath 64 painsath 65 chhiyasath 66 sadsath 67 adsath 68 arsath 68 unhattar 69
+sattar 70 ikhattar 71 bahattar 72 tihattar 73 chauhattar 74 pachhattar 75 pachattar 75 chhihattar 76 sathattar 77
+athhattar 78 unyasi 79 assi 80 ikyasi 81 bayasi 82 tirasi 83 chaurasi 84 pachasi 85 chhiyasi 86 sattasi 87 atthasi 88
+navasi 89 nabbe 90 ikyanve 91 banve 92 tiranve 93 chauranve 94 pachanve 95 chhiyanve 96 sattanve 97 atthanve 98 ninyanve 99
+"""
+for _table in (NUMBER_WORDS_DEVA, NUMBER_WORDS_ROMAN):
+    _t = _table.split()
+    for _w, _v in zip(_t[::2], _t[1::2]):
+        SMALL.setdefault(_w, int(_v))
 HUNDRED = {"sau", "hundred"}
 THOUSAND = {"hazaar", "hazar", "hajar", "hajaar", "hazzar", "thousand", "hjar"}
 HALF_MORE = {"saadhe", "sadhe", "saade", "sade", "saarhe", "sarhe"}     # +0.5 of the next unit
