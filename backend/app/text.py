@@ -76,10 +76,17 @@ def name_key(name: str) -> str:
     return "".join(norm(w) for w in name.split()).replace("z", "j")
 
 
+def clean_name(name: str) -> str:
+    """Keep only letters (any script), digits and spaces: "<b>Raju</b>" -> "Raju"."""
+    name = re.sub(r"<[^>]*>", " ", str(name or ""))
+    kept = "".join(c if c.isalnum() or "\u0900" <= c <= "\u097f" else " " for c in name)
+    return " ".join(kept.split())
+
+
 def display_name(name: str) -> str:
     """Roman display form: राजू -> Raju, sector 14 -> Sector 14."""
     out = []
-    for w in name.translate(DEV_DIGITS).split():
+    for w in clean_name(name).translate(DEV_DIGITS).split():
         if has_deva(w):
             w = deva_to_roman(w)
             for a, b in (("aa", "a"), ("ee", "i"), ("oo", "u")):
@@ -91,11 +98,11 @@ def display_name(name: str) -> str:
 
 def tokenize(text: str):
     """Split text into (raw words, normalised words). Commas inside numbers (1,000) are removed."""
-    t = text.translate(DEV_DIGITS)
+    t = re.sub(r"<[^>]*>", " ", text).translate(DEV_DIGITS)
     t = re.sub(r"(\d),(\d)", r"\1\2", t)
     t = t.replace("₹", " ").replace("/-", " ")
     t = re.sub(r"(\d)([a-zA-Z\u0900-\u097F])", r"\1 \2", t)
-    t = re.sub(r"[।,.!?;:\"'()\-]", " ", t)
+    t = re.sub(r"[।,.!?;:\"'()\-<>/\\&=#%*@$^_{}\[\]|~`+]", " ", t)
     raw = t.split()
     return raw, [norm(w) for w in raw]
 

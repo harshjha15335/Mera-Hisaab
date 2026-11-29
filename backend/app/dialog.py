@@ -6,7 +6,7 @@ import datetime as dt
 
 from . import ledger
 from .parser import parse
-from .text import display_name, name_key, norm
+from .text import clean_name, display_name, name_key, norm
 
 SESSIONS: dict[str, dict] = {}
 MONTHS_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर",
@@ -290,11 +290,11 @@ def _fail(s):
 def _from_form(fields, today):
     d = {"kind": fields.get("kind") or "work", "date": fields.get("date") or today.isoformat(),
          "advance": 0, "added_later": False}
-    name = (fields.get("contractor") or "").strip()
+    name = clean_name(fields.get("contractor"))
     if name:
         d["contractor"], d["contractor_key"] = display_name(name), name_key(name)
-    if fields.get("site"):
-        d["site"] = str(fields["site"]).strip()
+    if clean_name(fields.get("site")):
+        d["site"] = clean_name(fields["site"])
     if fields.get("shift") in ("full", "half"):
         d["shift"] = fields["shift"]
     for k in ("rate", "advance", "amount"):
