@@ -101,7 +101,7 @@ The API follows `docs/CONTRACT.md`. There is one extra read-only endpoint, `GET 
 
 ### Trade-offs
 - **Rules, not an AI model.** It works with no key, money is predictable, and everything is testable. The cost is that it understands fewer phrasings.
-- **Browser speech, not a paid API.** No key is needed. The cost is that it needs a supporting browser (tested target: Chrome) and internet, and the browser vendor's service processes the audio. We do not store audio.
+- **Browser speech, not a paid API.** No key is needed. The cost is that it needs a supporting browser (target: Chrome; not yet tried on a device) and internet, and the browser vendor's service processes the audio. We do not store audio.
 - **The reminder runs in the page.** It fires when the app is open or its tab is alive in the background. There is no push server. On opening the app after the reminder time with no entry for today, a banner shows.
 
 ## Limits (honest list)
