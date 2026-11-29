@@ -55,7 +55,24 @@ The microphone only works on `localhost` or `https`. A plain `http://192.168.x.x
 | Kitne din kaam kiya? | Full and half days in the last 365 days |
 | (noise, twice) | Saaf sunai nahi diya. The second failure opens the tap form. |
 
-Also built: Devanagari input (`राजू` matches `Raju`), spoken numbers (`aath sau`, `साढ़े सात सौ`, `dedh hazaar`, `₹1,000`), a history screen with confirmed delete, example sentences to tap, a tap form, Demo Mode data with a badge, an evening reminder, Repeat and Cancel buttons, and clear messages when the mic is denied, the browser is unsupported or the network fails. Nothing is ever saved without confirmation.
+## What is built and what is tested
+"Tested" means it was run and passed (results in [`qa/results.md`](qa/results.md)). "Built" means the code exists but nobody has tried it on a real device yet.
+
+| Feature | Status |
+|---|---|
+| Log, missing-field question, read-back, voice correction, "sahi hai" saves, payment, balance (typed text, through the API) | Tested: acceptance test 8/8 |
+| Same flow typed into the web page | Tested once in a browser on a laptop (preview 600, corrected to 500, saved) |
+| Devanagari and Roman names match (`राजू` = `Raju`); spoken numbers (`aath sau`, `साढ़े सात सौ`, `dedh hazaar`, `₹1,000`) | Tested (unit tests and API) |
+| Backfill "kal bhi...", day count, date-wise statement, similar-name and same-date questions, overpayment warning | Tested (API) |
+| Two failures open the tap form; tap form saves; Repeat; Cancel; Demo Mode seed and clear | Tested (API) |
+| Read-back accuracy on 25 typed sentences | 24/25 (96%). Not microphone transcripts |
+| Microphone input (Chrome, `hi-IN`) and spoken replies | Built, **not yet tested** on a device |
+| Noise handling, phone use | Built, **not yet tested** |
+| Evening reminder (in-page, notification if allowed) | Built, not yet tested |
+| History screen with confirmed delete | Built; delete tested through the API |
+| PIN lock, Sarvam speech-to-text, welfare self-certificate view | **Not built** (planned) |
+
+Nothing is ever saved without confirmation.
 
 ## How it works
 
