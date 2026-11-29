@@ -117,15 +117,15 @@ Status as of 29 Nov. Base is PR #3 (merged). "Tested" means automated tests or A
 | B5 | History screen, sample sentences, tap form | every flow testable without mic | B4 | 7 pm | Built in PR #3; typed and tap flows reach the API |
 | B6 | Statement view, Demo Mode badge, errors | no dead ends | A5 | 11 pm | Partly built: Demo badge present; statement view to check |
 | B7 | Test on a phone and in noise | results written down | C2 | 30 Nov 10 am | Lane B to update |
-| C1 | Harden Docker, .env.example | fresh clone starts with no .env | A0 | 11 am | Dockerfile and compose exist; starts with no .env (cloud check). Laptop check pending |
-| C2 | Early HTTPS deployment (optional bonus, helps phone testing) | public URL shows main screen | C1 | 3 pm | Lane C to update |
-| C3 | Talk to 2-3 users; verify competitors; read rules incl. code ownership | notes in qa/validation.md, no personal data | - | 7 pm | Lane C to update |
-| C4 | Acceptance and failure testing; file BUG messages | qa/results.md | B4 | 11 pm | Lane C to update |
-| C5 | README: setup, diagram, limits | a new person can run it | C1 | 30 Nov 11 am | README from PR #3 exists; lane C to review |
-| C6 | Deck PDF | section 13 covered as selectable text | C3, C4 | 30 Nov 3 pm | Lane C to update |
-| C7 | Backup recording, then final video | 3 minutes or less, public or unlisted | features frozen | 30 Nov 4 pm | Lane C to update |
-| C8 | Fresh-clone test by a second person | works on another machine | all | 30 Nov 5 pm | Lane C to update |
-| C9 | Submission (Harsh clicks Submit) | all three say GO on the board | C6-C8 | 30 Nov 6 pm | Lane C to update |
+| C1 | Harden Docker, .env.example | fresh clone starts with no .env | A0 | 11 am | Done, PR #10: pinned base image, non-root, healthcheck, PORT; laptop fresh-clone check passed |
+| C2 | Early HTTPS deployment (optional bonus, helps phone testing) | public URL shows main screen | C1 | 3 pm | Options compared (qa/deploy.md, PR #13); nothing deployed. Phone tests via Cloudflare quick tunnel |
+| C3 | Talk to 2-3 users; verify competitors; read rules incl. code ownership | notes in qa/validation.md, no personal data | - | 7 pm | Partly: questions ready, competitors re-checked (MazdoorMitra is direct), PR #12. No conversations yet; rules link needed |
+| C4 | Acceptance and failure testing; file BUG messages | qa/results.md | B4 | 11 pm | Done, PR #11: acceptance 8/8, edge 20/21, read-back 24/25 typed; 2 BUGs filed. Mic tests H1-H12 for humans |
+| C5 | README: setup, diagram, limits | a new person can run it | C1 | 30 Nov 11 am | Done, PR #15: setup, status table, limits, privacy |
+| C6 | Deck PDF | section 13 covered as selectable text | C3, C4 | 30 Nov 3 pm | Draft, PR #16: 9 pages, text selectable. Rebuild after mic tests |
+| C7 | Backup recording, then final video | 3 minutes or less, public or unlisted | features frozen | 30 Nov 4 pm | Script done, PR #17. Recording waits for mic tests |
+| C8 | Fresh-clone test by a second person | works on another machine | all | 30 Nov 5 pm | Agent fresh-clone checklist passed (qa/checklist.md, PR #18). Second person still needed |
+| C9 | Submission (Harsh clicks Submit) | all three say GO on the board | C6-C8 | 30 Nov 6 pm | Not started |
 
 ## 11. Timeline (slide order: freeze, core, standout, integrate, deploy, freeze and submit)
 | When (IST) | Goal | Checkpoint on board |
