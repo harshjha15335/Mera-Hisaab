@@ -74,8 +74,7 @@ The API follows `docs/CONTRACT.md`. There is one extra read-only endpoint, `GET 
 - **The reminder runs in the page.** It fires when the app is open or its tab is alive in the background. There is no push server. On opening the app after the reminder time with no entry for today, a banner shows.
 
 ## Limits (honest list)
-- The parser has only been tested on the typed sentences in `backend/tests`. Real mic transcripts still need to be collected (`qa/transcripts.md`) and checked, especially in noise.
-- A second entry for the same contractor on the same date is added and flagged in the read-back, not merged.
-- An odd rate on a half day rounds down (rate // 2).
+- The parser has only been tested on typed sentences (`backend/tests` and `qa/api_check.py`). Real mic transcripts still need to be collected (`qa/transcripts.md`) and checked, especially in noise.
+- It understands fewer phrasings than an AI model would. When it is unsure it asks instead of guessing, which can mean an extra question (for example "Ramesh ke site pe" asks for the contractor).
 - Entries are tied to a random device ID kept in the browser. That is not a login and not secure.
 - The diary is not an accepted document for welfare board registration. It can help a worker remember dates and sites for a self-certificate.
