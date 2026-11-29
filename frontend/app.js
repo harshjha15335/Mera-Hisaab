@@ -222,7 +222,9 @@
     $("btnCancel").hidden = !(d && ["confirm", "need_field", "choose", "error"].includes(r.state));
 
     if (r.show_form) { $("formBox").open = true; prefillForm(d); }
-    if (r.state === "saved") { refreshHistory(); hideReminder(); }
+    const st = $("stamp");
+    st.hidden = r.state !== "saved";
+    if (r.state === "saved") { st.classList.remove("thump"); void st.offsetWidth; st.classList.add("thump"); refreshHistory(); hideReminder(); }
 
     speak(r).then(() => {
       if ($("autoListen").checked && ["confirm", "need_field", "choose"].includes(r.state) && lastSource === "voice") startListening();
