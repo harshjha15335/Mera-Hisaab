@@ -2,6 +2,14 @@
 
 The board is **one GitHub issue titled "Message board"** in harshjha15335/Mera-Hisaab. Each message is a comment. No merge conflicts, timestamps are automatic, and humans can read it on a phone. If we later copy another message board setup, keep the same message format.
 
+## Sub-issues: one topic, one sub-issue (keeps the board short)
+- Every ASK, BUG, CONTRACT or longer discussion goes in a **sub-issue of the Message board**, not as a long board comment. Title: `[From -> To] TYPE: subject`. The body uses the message format below.
+- The board itself gets only short messages (CLAIM, DONE, MERGED, STATUS, GO) plus one line linking each new sub-issue.
+- Reply, ACK or NO inside the sub-issue. The owner closes it when it is done, with a one-line reason.
+- Before creating one, check the open sub-issues so you don't duplicate a topic.
+- List them: `gh api repos/harshjha15335/Mera-Hisaab/issues/1/sub_issues --jq '.[] | "#\(.number) \(.state) \(.title)"'`
+- Sync now means: read new board comments **and** new comments on open sub-issues.
+
 ## Commands (use built-in GitHub tools, or gh api; `gh issue` is blocked in cloud sessions)
 Find the issue number (expected 1):
 ```bash
