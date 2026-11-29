@@ -21,7 +21,7 @@ HISAB = _n("hisab hisaab hisaabkitaab statement")
 TELL = _n("sunao batao dikhao bolo pura sara poora saara full")
 PAY_VERB = _n("diye diya die dia de mile mila mil paid pay payment gave received got chukaya diyaa")
 WORK = _n("kaam kam dihadi dihari shift worked work majduri mazduri mazdoori majdoori")
-ADVANCE = _n("kharchi kharcha kharchee advance udhar udhaar peshgi pesgi")
+ADVANCE = _n("kharchi kharcha kharchee advance advans edvans edavans adavans udhar udhaar peshgi pesgi")
 RATE = _n("dihadi dihari rate roz rozana daily majduri mazduri mazdoori majdoori wage wages")
 FILLER = _n("rupaye rupaiye rupay rupees rupee rs ka ki ke ko mila mile tha thi the hai rupaya diya diye per ek")
 FULL = _n("pura pure puri poora poore full")
@@ -150,9 +150,10 @@ def parse(text: str, today: dt.date, expecting: str | None = None) -> dict:
     tset = set(toks)
     t_today, t_yest, t_before = _dates(today)
     out = {"intent": "unknown", "fields": {}, "untagged": [], "date_unclear": False, "backfill": False,
-           "raw": text}
+           "advance_word": False, "raw": text}
     if not toks:
         return out
+    out["advance_word"] = bool(tset & ADVANCE)
     f = out["fields"]
 
     # simple replies
