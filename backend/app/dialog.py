@@ -389,7 +389,11 @@ def handle(req: dict) -> dict:
         if d["kind"] == "work" and un:
             if s["missing"] == "rate" and "rate" not in f:
                 f["rate"] = un.pop(0)
-            elif s["missing"] is None and "rate" not in f and "advance" not in f:
+            elif s["missing"] in ("contractor", "shift") and "rate" not in f and "advance" not in f \
+                    and not d.get("rate") and un[0] >= 50:
+                f["rate"] = un.pop(0)      # "Raju, aath sau" while we asked the contractor: keep the rate
+            elif s["missing"] in (None, "contractor", "shift") and "rate" not in f and "advance" not in f:
+                _apply(d, f, today)        # keep whatever else was answered, then ask about the number
                 v = un.pop(0)
                 return _resp(s, "choose", f"{v} दिहाड़ी है या खर्ची?", f"{v} dihadi hai ya kharchi?",
                              draft=_public(d), choices=[{"label": f"Dihadi {v}", "value": f"dihadi {v}"},
