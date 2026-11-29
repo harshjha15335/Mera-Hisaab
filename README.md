@@ -9,22 +9,36 @@ Every entry is the worker's own account and is labelled **not confirmed by contr
 With Docker (no `.env` and no keys needed):
 
 ```bash
+git clone https://github.com/harshjha15335/Mera-Hisaab.git
+cd Mera-Hisaab
 docker compose up --build
 # open http://localhost:3000 in Chrome
 ```
+
+`docker compose ps` shows `healthy` once the server answers `/api/health`. Entries are kept in a Docker volume across restarts.
+
+| Need | Command |
+|---|---|
+| Port 3000 is taken | `HOST_PORT=8080 docker compose up` (PowerShell: `$env:HOST_PORT=8080; docker compose up`) |
+| Stop | `docker compose down` |
+| Stop and delete all entries | `docker compose down -v` |
+| Check the running app | `python qa/api_check.py` (acceptance test and edge cases, standard library only) |
+
+Optional settings are listed in `.env.example`. None are required.
 
 Without Docker (Python 3.11+):
 
 ```bash
 cd backend
-python -m venv .venv && . .venv/bin/activate
+python -m venv .venv
+. .venv/bin/activate            # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements-dev.txt
 uvicorn app.main:app --port 3000
 # open http://localhost:3000 in Chrome
 pytest -q        # parser, dialog and the acceptance test from docs/CONTRACT.md
 ```
 
-The microphone only works on `localhost` or `https`. A plain `http://192.168.x.x` LAN address will not get mic access.
+The microphone only works on `localhost` or `https`. A plain `http://192.168.x.x` LAN address will not get mic access. To test on a phone, use an HTTPS tunnel (see `qa/deploy.md`).
 
 ## What it does
 
