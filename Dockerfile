@@ -16,6 +16,12 @@ RUN pip install -r backend/requirements.txt
 COPY backend/app backend/app
 COPY frontend/ frontend/
 
+# Run as a normal user. /data holds the SQLite file; the named volume inherits this owner.
+RUN useradd --create-home --uid 10001 app \
+    && mkdir -p /data \
+    && chown app:app /data
+USER app
+
 WORKDIR /app/backend
 EXPOSE 3000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "3000"]
