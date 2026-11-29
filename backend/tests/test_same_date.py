@@ -34,7 +34,7 @@ def test_add_keeps_both_and_counts_date_once(api):
     assert r["state"] == "confirm" and "alag entry" in r["show"]
     assert api("s3", "sahi hai")["summary"]["balance"] == 1200
     assert len(ENTRIES(api, "s3")) == 2
-    assert "1 poore din" in api("s3", "kitne din kaam kiya")["show"]
+    assert "1 poora din" in api("s3", "kitne din kaam kiya")["show"]
 
 
 def test_other_contractor_same_date_does_not_ask(api):

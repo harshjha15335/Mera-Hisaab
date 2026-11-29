@@ -1,6 +1,6 @@
 # Contract between lanes (only lane A edits)
 
-Version 1. Port 3000. All money is integer rupees. Dates are YYYY-MM-DD in the user's local time.
+Version 2. Port 3000. All money is integer rupees. Dates are YYYY-MM-DD in the user's local time.
 
 ## Endpoints
 | Method and path | Body or query | Returns |
@@ -9,6 +9,7 @@ Version 1. Port 3000. All money is integer rupees. Dates are YYYY-MM-DD in the u
 | POST /api/turn | TurnRequest | TurnResponse |
 | GET /api/entries | ?device_id= | {"entries": [Entry]} |
 | DELETE /api/entries/{id} | ?device_id= | {"ok": true} (UI asks first) |
+| GET /api/statement | ?device_id=&contractor= (contractor optional; any script, matched by contractor_key) | {"rows": [StatementRow]} oldest first |
 | POST /api/demo/seed | {"device_id"} | {"ok": true}; rows have demo=true |
 | POST /api/demo/clear | {"device_id"} | removes only demo rows |
 
@@ -44,6 +45,7 @@ fields: used by the tap form, same keys as draft.
 - choices: [{"label": "700", "value": "700"}]. Tapping or saying one sends it back as text.
 - summary in state confirm is a preview of THIS draft only. In saved and answer it is the contractor's total.
 - rows (statement, day list, all-contractor balance): [{"date", "contractor", "site", "kind", "shift", "earned", "advance", "payment", "balance", "added_later"}]
+- StatementRow = the rows keys plus "id" and "demo". balance is the running balance for that row's contractor. Without contractor, all contractors are listed, each with its own running balance.
 - The server keeps the unsaved draft and failure count per device_id. Two failures in a row set show_form=true.
 
 ## Entry

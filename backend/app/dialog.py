@@ -6,7 +6,7 @@ import datetime as dt
 
 from . import ledger
 from .parser import parse
-from .text import display_name, name_key, norm
+from .text import clean_name, display_name, name_key, norm
 
 SESSIONS: dict[str, dict] = {}
 MONTHS_HI = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर",
@@ -271,8 +271,10 @@ def _statement(s, device_id, key, today):
 
 def _daycount(s, device_id, today):
     c = ledger.day_count(device_id, today)
-    say = f"पिछले 365 दिन में {c['full']} पूरे दिन और {c['half']} आधे दिन का काम लिखा है।"
-    show = f"Pichhle 365 din mein {c['full']} poore din aur {c['half']} aadhe din ka kaam likha hai."
+    full_hi, full_en = ("पूरा", "poora") if c["full"] == 1 else ("पूरे", "poore")
+    half_hi, half_en = ("आधा", "aadha") if c["half"] == 1 else ("आधे", "aadhe")
+    say = f"पिछले 365 दिन में {c['full']} {full_hi} दिन और {c['half']} {half_hi} दिन का काम लिखा है।"
+    show = f"Pichhle 365 din mein {c['full']} {full_en} din aur {c['half']} {half_en} din ka kaam likha hai."
     return _resp(s, "answer", say, show, summary=None)
 
 
@@ -288,11 +290,11 @@ def _fail(s):
 def _from_form(fields, today):
     d = {"kind": fields.get("kind") or "work", "date": fields.get("date") or today.isoformat(),
          "advance": 0, "added_later": False}
-    name = (fields.get("contractor") or "").strip()
+    name = clean_name(fields.get("contractor"))
     if name:
         d["contractor"], d["contractor_key"] = display_name(name), name_key(name)
-    if fields.get("site"):
-        d["site"] = str(fields["site"]).strip()
+    if clean_name(fields.get("site")):
+        d["site"] = clean_name(fields["site"])
     if fields.get("shift") in ("full", "half"):
         d["shift"] = fields["shift"]
     for k in ("rate", "advance", "amount"):
@@ -372,8 +374,13 @@ def handle(req: dict) -> dict:
         return _daycount(s, device_id, today)
 
     # A correction or an answer to our question goes into the open draft.
+    # "Raju ne 500 advance diya" while a work entry is open: that is the kharchi of this work day.
+    advance_into_work = d is not None and d["kind"] == "work" and p.get("advance_word") \
+        and intent in ("payment", "payment_unclear") and f.get("contractor_key") in (None, d.get("contractor_key"))
+    if advance_into_work and "amount" in f and "advance" not in f:
+        f["advance"] = f.pop("amount")
     correcting = d is not None and (
-        intent == "fields" or p.get("negated") or s["state"] in ("need_field", "choose")
+        advance_into_work or intent == "fields" or p.get("negated") or s["state"] in ("need_field", "choose")
         or (intent == d["kind"] and "date" not in f and not p["date_unclear"]
             and f.get("contractor_key") in (None, d.get("contractor_key"))))
     if correcting:
