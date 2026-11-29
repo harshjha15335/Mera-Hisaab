@@ -46,21 +46,58 @@
     el.textContent = hv ? `Hindi awaaz: ${hv.name}` : "Hindi awaaz nahi mili. Jawab Hinglish mein bola jayega aur screen par dikhega.";
   }
   if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; } else showVoiceInfo();
+  // Numbers are spoken as Hindi words ("aath sau", not "eight hundred"). Display text is unchanged.
+  const NUM_HI = "एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्यासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानबे बानबे तिरानबे चौरानबे पंचानबे छियानबे सत्तानबे अट्ठानबे निन्यानबे".split(" ");
+  const NUM_RO = "ek do teen chaar paanch chhah saat aath nau das gyaarah baarah terah chaudah pandrah solah satrah athaarah unnees bees ikkees baaees teyees chaubees pachchees chhabbees sattaaees atthaaees untees tees iktees battees taintees chauntees paintees chhattees saintees adtees untaalees chaalees iktaalees bayaalees taintaalees chavaalees paintaalees chhiyaalees saintaalees adtaalees unchaas pachaas ikyaavan baavan tirpan chauvan pachpan chhappan sattaavan atthaavan unsath saath iksath baasath tirsath chaunsath painsath chhiyaasath sadsath adsath unhattar sattar ikhattar bahattar tihattar chauhattar pachhattar chhihattar satattar athattar unyaasi assi ikyaasi bayaasi tiraasi chauraasi pachaasi chhiyaasi sattaasi atthaasi navaasi nabbe ikyaanve baanve tiraanve chauraanve pachaanve chhiyaanve sattaanve atthaanve ninyaanve".split(" ");
+  function numWords(n, hindi) {
+    const w = hindi ? NUM_HI : NUM_RO;
+    const U = hindi ? { sau: "सौ", hazaar: "हज़ार", lakh: "लाख", crore: "करोड़", zero: "शून्य", minus: "माइनस" }
+                    : { sau: "sau", hazaar: "hazaar", lakh: "laakh", crore: "karod", zero: "shunya", minus: "minus" };
+    if (n === 0) return U.zero;
+    if (n < 0) return U.minus + " " + numWords(-n, hindi);
+    const out = [];
+    const take = (div, unit) => { const q = Math.floor(n / div); if (q) { out.push(numWords(q, hindi), unit); n %= div; } };
+    take(10000000, U.crore); take(100000, U.lakh); take(1000, U.hazaar);
+    if (n >= 100) { out.push(w[Math.floor(n / 100) - 1], U.sau); n %= 100; }
+    if (n) out.push(w[n - 1]);
+    return out.join(" ");
+  }
+  function speakable(text, hindi) {
+    return String(text || "").replace(/[०-९]/g, (d) => "०१२३४५६७८९".indexOf(d))
+      .replace(/(\d),(?=\d{2,3}\b)/g, "$1")
+      .replace(/-?\d+/g, (m) => (m.length > 9 ? m : " " + numWords(parseInt(m, 10), hindi) + " "));
+  }
+
+  // Split a reply into sentences with no punctuation, so no voice reads out "comma" or
+  // "question mark". Each sentence is its own utterance; the gap between them is the pause.
+  function phrases(text) {
+    return String(text || "")
+      .replace(/[()"“”'‘’]/g, " ")
+      .replace(/₹\s*/g, "")
+      .replace(/[,;:]+/g, " ")
+      .split(/[.?!।\n]+/)
+      .map((p) => p.replace(/\s+/g, " ").trim())
+      .filter((p) => p && /[\p{L}\p{N}]/u.test(p));
+  }
   function speak(resp) {
     return new Promise((resolve) => {
       if (!synth || !resp) return resolve();
       synth.cancel();
       const hv = hindiVoice();
-      const u = new SpeechSynthesisUtterance(hv ? resp.say : resp.show);
-      if (hv) { u.voice = hv; u.lang = "hi-IN"; } else { const ev = indianEnVoice(); if (ev) u.voice = ev; u.lang = "en-IN"; }
-      u.rate = 0.95;
+      const parts = phrases(speakable(hv ? resp.say : resp.show, !!hv));
+      if (!parts.length) return resolve();
       let done = false;
       const finish = () => { if (!done) { done = true; setMic("idle"); resolve(); } };
-      u.onend = finish; u.onerror = finish;
+      parts.forEach((p, i) => {
+        const u = new SpeechSynthesisUtterance(p);
+        if (hv) { u.voice = hv; u.lang = "hi-IN"; } else { const ev = indianEnVoice(); if (ev) u.voice = ev; u.lang = "en-IN"; }
+        u.rate = 0.95;
+        if (i === parts.length - 1) { u.onend = finish; u.onerror = finish; }
+        synth.speak(u);
+      });
       setMic("speaking");
-      synth.speak(u);
       // safety: some browsers never fire onend
-      setTimeout(finish, Math.min(30000, 2500 + (u.text.length * 90)));
+      setTimeout(finish, Math.min(45000, 2500 + parts.join(" ").length * 90 + parts.length * 400));
     });
   }
 
