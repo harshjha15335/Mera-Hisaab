@@ -1,9 +1,14 @@
+# `docker compose up --build`, then open http://localhost:3000 in Chrome.
+# No .env file and no keys are needed. Optional overrides are listed in .env.example.
 services:
   app:
     build: .
+    image: mera-hisaab:local
     ports:
-      - "3000:3000"
+      - "${HOST_PORT:-3000}:3000"
     volumes:
       - hisaab-data:/data
+    restart: unless-stopped
+
 volumes:
   hisaab-data:
