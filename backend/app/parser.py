@@ -23,6 +23,10 @@ PAY_VERB = _n("diye diya die dia de mile mila mil paid pay payment gave received
 WORK = _n("kaam kam dihadi dihari shift worked work majduri mazduri mazdoori majdoori")
 ADVANCE = _n("kharchi kharcha kharchee advance advans edvans edavans adavans udhar udhaar peshgi pesgi")
 RATE = _n("dihadi dihari rate roz rozana daily majduri mazduri mazdoori majdoori wage wages")
+# Words allowed around a yes. A sentence confirms only if EVERY word is a yes-word or one of these,
+# so "haan woh dekho gaadi aa rahi hai" (noise picked up by the mic) never saves an entry.
+CONFIRM_OK = _n("hai he h ji jee bhai bhaiya sir sahab saheb karo kar do dijiye please ekdum sab to toh "
+                "ho gaya hain bas")
 FILLER = _n("rupaye rupaiye rupay rupees rupee rs ka ki ke ko mila mile tha thi the hai rupaya diya diye per ek")
 FULL = _n("pura pure puri poora poore full")
 HALF = _n("adha adhe adhi aadha aadhe aadhi half")
@@ -161,6 +165,7 @@ def parse(text: str, today: dt.date, expecting: str | None = None) -> dict:
     if not toks:
         return out
     out["advance_word"] = bool(tset & ADVANCE)
+    only_confirm = bool(tset & CONFIRM) and tset <= (CONFIRM | CONFIRM_OK) and not tset & NEGATE
     f = out["fields"]
 
     # simple replies
@@ -257,14 +262,12 @@ def parse(text: str, today: dt.date, expecting: str | None = None) -> dict:
                 untagged.remove(big[0])
     elif short and tset & NEGATE and not f:
         out["intent"] = "negate"
-    elif short and (tset & CONFIRM) and not (tset & NEGATE):
+    elif only_confirm:
         out["intent"] = "confirm"
     elif f or untagged:
         out["intent"] = "fields"     # e.g. "nahi, kharchi teen sau tha" or just "aath sau"
     if tset & NEGATE and out["intent"] in ("work", "fields", "payment"):
         out["negated"] = True
-    # "sahi hai" inside a longer sentence still confirms if nothing else was said
-    if out["intent"] == "unknown" and (("sahi" in tset and "hai" in tset) or tset & CONFIRM) \
-            and not tset & NEGATE:
+    if out["intent"] == "unknown" and only_confirm:
         out["intent"] = "confirm"
     return out
