@@ -281,10 +281,14 @@ def _daycount(s, device_id, today):
 def _fail(s):
     s["failures"] += 1
     form = s["failures"] >= 2
+    was_confirming = s["state"] == "confirm" and s["draft"] is not None
     say = "साफ़ सुनाई नहीं दिया। दोबारा बोलिए।" + (" या नीचे फॉर्म भरिए।" if form else "")
     show = "Saaf sunai nahi diya. Dobara boliye." + (" Ya neeche form bhariye." if form else "")
-    return _resp(s, "error", say, show, draft=_public(s["draft"]) if s["draft"] else None,
-                 missing=s["missing"], show_form=form)
+    r = _resp(s, "error", say, show, draft=_public(s["draft"]) if s["draft"] else None,
+              missing=s["missing"], show_form=form)
+    if was_confirming:
+        s["state"] = "confirm"     # unclear speech at read-back: nothing saved, the next "sahi hai" still saves
+    return r
 
 
 def _from_form(fields, today):
