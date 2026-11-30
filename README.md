@@ -19,7 +19,7 @@ docker compose up --build
 
 | Need | Command |
 |---|---|
-| Port 3000 is taken | `HOST_PORT=8080 docker compose up` (PowerShell: `$env:HOST_PORT=8080; docker compose up`) |
+| Port 3000 is taken | Change `"3000:3000"` in `docker-compose.yml` to, for example, `"8080:3000"`, then open `http://localhost:8080` |
 | Stop | `docker compose down` |
 | Stop and delete all entries | `docker compose down -v` |
 | Check the running app | `python qa/api_check.py` (acceptance test and edge cases, standard library only) |
