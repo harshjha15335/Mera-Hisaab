@@ -50,11 +50,16 @@ What this changes for the deck:
 - Never say "first" or "only".
 
 ## 3. Hackathon rules, including code ownership
-**Status: not read yet.** Needs the rules page link (the dashboard may need a login). To check:
-- [ ] Who owns the code and the idea after submission
-- [ ] Are open-source libraries and AI coding assistants allowed, and must they be declared
-- [ ] Repo must be public? Any rule on commits before the start date
-- [ ] Video length and hosting (we assume 3 minutes or less, YouTube public or unlisted)
-- [ ] Deck limits (we assume PDF, 30 pages or fewer, 10 MB or less, text is read)
-- [ ] Live link required or optional; must it stay up through evaluation
-- [ ] Judging criteria and weights, if now published
+**Status: read on 30 Nov from docs/PLAN.md section 16**, which is the text Harsh copied from the dashboard. Lane C has not seen the dashboard page itself.
+| Question | What the copied rules say |
+|---|---|
+| Who owns the code and idea after submission | **Not stated.** Still unknown |
+| Open-source libraries and AI coding assistants | **Not stated.** Own code written during the hackathon, about 300 lines or more; a starter template with small changes fails |
+| Repo | Public, with a `docker-compose.yml`; must show the app's main screen on its port with no keys and no `.env` |
+| Video | YouTube, public or unlisted, 3 minutes or less, showing the product working |
+| Deck | PDF, text is read. Four topics: problem and solution; who and how many; dependencies and what if they get costly or stop; launch plan. No page or size limit in the copied text |
+| Live link | Optional, small bonus; not having one never counts against us |
+| Judging weights | Not published |
+| Submission | One per team, only once, by 30 Nov, 11:59 pm |
+
+Still open (dashboard FAQ, not copied yet): real-time voice expectations, whether the video must show live voice, resubmission after a failed start, how long links must stay up.
