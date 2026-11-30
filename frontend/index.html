@@ -41,15 +41,17 @@
       <button id="mic" class="mic" aria-label="Bolne ke liye dabaiye">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/></svg>
       </button>
-      <p id="status" class="status" aria-live="polite">Mic dabaiye aur boliye</p>
-      <p id="transcript" class="transcript" aria-live="polite"></p>
+      <div class="mic-text">
+        <p id="status" class="status" aria-live="polite">Mic dabaiye aur boliye</p>
+        <p id="transcript" class="transcript" aria-live="polite"></p>
+      </div>
     </div>
 
     <div id="reply" class="reply" hidden>
       <span id="stamp" class="stamp" hidden>दर्ज</span>
       <p id="replyText" class="reply-text" aria-live="assertive"></p>
       <div id="cards" class="cards"></div>
-      <p id="notConfirmed" class="not-confirmed" hidden>Thekedar ne confirm nahi kiya · Not confirmed by contractor</p>
+      <p id="notConfirmed" class="not-confirmed" hidden title="Not confirmed by contractor">Thekedar ne confirm nahi kiya</p>
       <div id="rows" class="rows"></div>
       <div id="choices" class="choices"></div>
       <div id="actions" class="actions">

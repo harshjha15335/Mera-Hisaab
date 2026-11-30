@@ -189,16 +189,22 @@
       if (d.kind === "work") {
         html += card("Site", esc(d.site || "—"));
         html += card("Shift", esc(SHIFT[d.shift] || "?"), miss("shift"));
-        html += card("Dihadi (rate)", d.rate ? rupee(d.rate) : "?", "money " + miss("rate"));
-        html += card("Kharchi", rupee(d.advance), "money");
+        // on read-back the rate and kharchi move into the receipt below
+        if (!(r.state === "confirm" && s)) {
+          html += card("Dihadi (rate)", d.rate ? rupee(d.rate) : "?", "money " + miss("rate"));
+          html += card("Kharchi", rupee(d.advance), "money");
+        }
       } else {
         html += card("Mile", d.amount ? rupee(d.amount) : "?", "big " + miss("amount"));
       }
     }
     if (s && (r.state === "confirm" || r.state === "saved" || r.state === "answer")) {
       if (r.state === "confirm" && d && d.kind === "work") {
-        html += card("Kamaaye", rupee(s.earned), "money");
-        html += card("Is entry ka baaki", rupee(s.balance), "big due");
+        // all three numbers come from the server; the frontend only lays them out
+        html += `<div class="receipt card big" aria-label="Hisaab">
+          <div class="ln"><span>Kamaaye (${esc(SHIFT[d.shift] || "")}, rate ${rupee(d.rate)})</span><b>${rupee(s.earned)}</b></div>
+          <div class="ln"><span>− Kharchi</span><b>${rupee(d.advance)}</b></div>
+          <hr><div class="ln total"><span>Baaki</span><b>${rupee(s.balance)}</b></div></div>`;
       } else if (r.state !== "confirm") {
         html += card((s.contractor ? esc(s.contractor) + " se " : "") + "kul baaki", rupee(s.balance), "big due");
         html += card("Kamaaye", rupee(s.earned), "money");
@@ -284,22 +290,24 @@
       const main = e.kind === "work"
         ? `${esc(e.contractor)} · ${SHIFT[e.shift] || ""}${e.site ? " · " + esc(e.site) : ""}`
         : `${esc(e.contractor)} se paise mile`;
-      const amt = e.kind === "work" ? `${rupee(e.earned)}<small>Kamaaye</small>` : `${rupee(e.amount)}<small>Mile</small>`;
+      const amt = e.kind === "work" ? `${rupee(e.earned)}<small>Kamaaye</small>` : `${rupee(e.amount)}<small><span class="chip got">Mile</span></small>`;
       li.innerHTML = `<span class="main">${main}</span><span class="amt ${e.kind === "payment" ? "got" : ""}">${amt}</span>
         <span class="meta">${esc(fmtDate(e.date))}${e.kind === "work" ? ` · rate ${rupee(e.rate)}${e.advance ? " · kharchi " + rupee(e.advance) : ""}` : ""}
-        ${e.added_later ? '<span class="chip">Baad mein joda</span>' : ""}${e.demo ? '<span class="chip">Demo</span>' : ""}
+        ${e.added_later ? '<span class="chip">Baad mein joda</span>' : ""}${e.demo ? '<span class="chip demo">Demo</span>' : ""}
         <span class="chip">Not confirmed by contractor</span></span>`;
+      li.insertAdjacentHTML("afterbegin", `<span class="initial" aria-hidden="true">${esc(Array.from(String(e.contractor || "?").trim())[0] || "?").toUpperCase()}</span>`);
       const del = document.createElement("button");
-      del.className = "btn small danger"; del.textContent = "Delete";
+      const TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2ZM6 9h12l-1 12H7L6 9Zm4 2v8h1.5v-8H10Zm3.5 0v8H15v-8h-1.5Z"/></svg>';
+      del.className = "trash"; del.innerHTML = TRASH; del.setAttribute("aria-label", "Delete");
       let armed = false;
+      const disarm = () => { armed = false; del.className = "trash"; del.innerHTML = TRASH; };
       del.onclick = async () => {
-        if (!armed) { armed = true; del.textContent = "Pakka delete?"; setTimeout(() => { armed = false; del.textContent = "Delete"; }, 4000); return; }
+        // first tap asks, second tap deletes
+        if (!armed) { armed = true; del.className = "trash armed"; del.textContent = "Hataayein?"; setTimeout(disarm, 4000); return; }
         try { await api(`/api/entries/${e.id}?device_id=${encodeURIComponent(deviceId)}`, { method: "DELETE" }); refreshHistory(); }
         catch { del.textContent = "Nahi hua, phir try karein"; }
       };
-      const meta = li.querySelector(".meta");
-      meta.appendChild(document.createElement("br"));
-      meta.appendChild(del);
+      li.querySelector(".meta").appendChild(del);
       $("entryList").appendChild(li);
     });
     return es;
