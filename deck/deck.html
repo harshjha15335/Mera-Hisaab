@@ -50,7 +50,7 @@
   <h1>Mera Hisaab</h1>
   <p>A voice diary where a daily-wage construction worker logs work days, advances and payments in Hindi or Hinglish, hears every entry read back, corrects it by voice, and asks <span class="say">"Kitna baaki hai?"</span></p>
   <p class="muted" style="font-size:15pt;margin-top:0.5in">Harsh · Pavit · Aarush &nbsp;|&nbsp; Code: github.com/harshjha15335/Mera-Hisaab</p>
-  <div class="src">Prototype. Every entry is the worker's own record, labelled "not confirmed by contractor". Figures in this deck: measured on 29 Nov 2026 (see slide 8) or cited.</div>
+  <div class="src">Prototype. Every entry is the worker's own record, labelled "not confirmed by contractor". Figures in this deck: measured on 29 and 30 Nov 2026 (see slide 8) or cited.</div>
 </section>
 
 <!-- 2 -->
@@ -194,11 +194,11 @@
   <h1>What we ran, and what we have not measured yet</h1>
   <div class="cols">
     <table>
-      <tr><th>Test (29 Nov 2026)</th><th style="width:28%">Result</th></tr>
-      <tr><td>Backend unit tests</td><td><span class="tag ok">70 pass</span></td></tr>
+      <tr><th>Test (29 and 30 Nov 2026)</th><th style="width:28%">Result</th></tr>
+      <tr><td>Backend unit tests</td><td><span class="tag ok">120 pass</span></td></tr>
       <tr><td>Acceptance test through the API: log 600, correct 500, backfill 1300, payment 300, 2 days, cancel</td><td><span class="tag ok">8 / 8</span></td></tr>
-      <tr><td>Failure and edge cases through the API</td><td><span class="tag ok">20 / 21</span> one bug filed</td></tr>
-      <tr><td>Read-back correct on first try, 25 typed sentences (Devanagari, Hinglish, English)</td><td><span class="tag ok">24 / 25 = 96%</span> target 95%</td></tr>
+      <tr><td>Failure and edge cases through the API</td><td><span class="tag ok">21 / 21</span> after one fix</td></tr>
+      <tr><td>Read-back correct on first try, 25 typed sentences (Devanagari, Hinglish, English)</td><td><span class="tag ok">24 / 25 = 96%</span> first run (target 95%); 25 / 25 after the miss was fixed</td></tr>
       <tr><td>Fresh clone, no .env, docker compose up</td><td><span class="tag ok">healthy</span></td></tr>
     </table>
     <div>
@@ -208,7 +208,7 @@
         <li><span class="tag no">untested</span> Noise, phones, speech output voices</li>
         <li><span class="tag no">not done</span> Conversations with workers: <b>not yet validated with workers</b></li>
       </ul>
-      <p class="small muted">The 96% is on typed sentences we wrote ourselves (n = 25). It is not an accuracy figure for speech.</p>
+      <p class="small muted">The 96% is on typed sentences we wrote ourselves (n = 25). It is not an accuracy figure for speech. 25 / 25 came after the parser was fixed for the missed sentence, so it is a regression check.</p>
     </div>
   </div>
   <div class="src">Method and full list: qa/results.md and qa/api_check.py in the repository.</div>
