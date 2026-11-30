@@ -75,6 +75,17 @@ Sent to `/api/turn` as text on 30 Nov, `bb84023`. **Not spoken into a mic here**
 | "Ramesh ke site pe poora din, dihadi ek hazaar" | PASS: Ramesh, 1000, straight to read-back |
 | "kitne din kaam kiya" with one day saved | PASS: "1 poora din" |
 
+## Unrelated speech at read-back (the "haan" risk), sent as text
+30 Nov, `bb84023`. A work entry is waiting for "sahi hai"; an unrelated sentence arrives. **FAIL, 4 of 4 unrelated sentences with a yes-word saved the entry.** Filed as BUG P1 (#48, lane A).
+| Sentence at read-back | Expected | Result |
+|---|---|---|
+| "haan woh dekho gaadi aa rahi hai" | not saved | **FAIL**: saved |
+| "arre haan bhai chalo" | not saved | **FAIL**: saved |
+| "theek hai kal milte hain" | not saved | **FAIL**: saved |
+| "yes sir coming" | not saved | **FAIL**: saved |
+| "haan" (a real yes) | saved | PASS |
+| "na na na" | not saved | PASS: asks what to change |
+
 ## Human tests (not run yet: needs a person, a mic and Chrome)
 Fill in **Result** with what actually happened. Leave it blank if not tried.
 | # | Test | Device and browser | Result |
