@@ -1,6 +1,6 @@
 # Test results (lane C)
 
-Latest run: **30 Nov 2026, about 5:45 am IST**, fresh clone of `main` at `bb84023`, in Docker (no-cache build, no `.env`) on a Windows 11 laptop with Docker Desktop 29.8.0. First run: 29 Nov, about 6:05 pm IST, `main` at `aeff461`.
+Latest run: **30 Nov 2026, about 5:36 am IST**, fresh clone of `main` at `bb84023`, in Docker (no-cache build, no `.env`) on a Windows 11 laptop with Docker Desktop 29.8.0. First run: 29 Nov, about 6:05 pm IST, `main` at `aeff461`.
 Rerun: start the app, then `python qa/api_check.py` (standard library only; uses fresh random device IDs, so real entries are untouched).
 
 "Pass" below means the check was run through the HTTP API and passed. Nothing here covers the microphone, speech output or a phone. Those are in the last section; only H1 and H7 have been partly run.
