@@ -18,7 +18,7 @@ Speaking pace is about 2.5 words a second, so each narration block is sized to i
 | 0:25–0:35 | Deck slide 5 | "Every entry is read back and corrected by voice before it is saved. It runs on rules, with no API key and no AI model." | 24 |
 | 0:35–0:45 | Deck slide 3 | "It is for workers at labour chowks who change contractors. The record is his own, marked not confirmed by contractor." | 20 |
 | 0:45–2:30 | App, live and uncut (below) | Short lines only; let the app's replies play | - |
-| 2:30–2:55 | Deck slide 8 | "Built and tested: the full flow, 8 of 8 acceptance steps, and 24 of 25 typed sentences read back correctly. Not yet tested: real speech in noise, phones, and workers. Trade-off: rules understand fewer phrasings, so it asks instead of guessing." | 41 |
+| 2:30–2:55 | Deck slide 8 | "Built and tested: the full flow, 8 of 8 acceptance steps, and typed sentences read back correctly: 24 of 25 first try, all 25 after one fix. Not yet tested: real speech in noise, phones, and workers. Trade-off: rules understand fewer phrasings, so it asks instead of guessing." | 46 |
 
 ## Live part, 0:45 to 2:30 (about 105 seconds)
 Say each line into the mic, wait for the read-back to finish, then do the next. Approximate times assume about 10 seconds a turn.
