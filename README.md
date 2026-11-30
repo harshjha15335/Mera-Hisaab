@@ -65,7 +65,7 @@ The microphone only works on `localhost` or `https`. A plain `http://192.168.x.x
 | Devanagari and Roman names match (`राजू` = `Raju`); spoken numbers (`aath sau`, `साढ़े सात सौ`, `dedh hazaar`, `₹1,000`) | Tested (unit tests and API) |
 | Backfill "kal bhi...", day count, date-wise statement, similar-name and same-date questions, overpayment warning | Tested (API) |
 | Two failures open the tap form; tap form saves; Repeat; Cancel; Demo Mode seed and clear | Tested (API) |
-| Read-back accuracy on 25 typed sentences | 24/25 (96%). Not microphone transcripts |
+| Read-back accuracy on 25 typed sentences | 24/25 (96%) on the first run; 25/25 after the one miss was fixed, so that is a regression check. Not microphone transcripts |
 | Microphone input (Chrome, `hi-IN`) and spoken replies | Built, **not yet tested** on a device |
 | Noise handling, phone use | Built, **not yet tested** |
 | Evening reminder (in-page, notification if allowed) | Built, not yet tested |
@@ -106,7 +106,7 @@ The API follows `docs/CONTRACT.md`. There is one extra read-only endpoint, `GET 
 
 ## Limits (honest list)
 - The parser has only been tested on typed sentences (`backend/tests` and `qa/api_check.py`). Real mic transcripts still need to be collected (`qa/transcripts.md`) and checked, especially in noise.
-- It understands fewer phrasings than an AI model would. When it is unsure it asks instead of guessing, which can mean an extra question (for example "Ramesh ke site pe" asks for the contractor).
+- It understands fewer phrasings than an AI model would. When it is unsure it asks instead of guessing, which can mean an extra question.
 - Entries are tied to a random device ID kept in the browser. That is not a login and not secure.
 - The diary is not an accepted document for welfare board registration. It can help a worker remember dates and sites for a self-certificate.
 
