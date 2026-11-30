@@ -62,6 +62,9 @@ Limits of this number:
 - Mix: 15 work entries and 10 payments. 11 in Devanagari, 11 in Roman Hinglish, 3 in English. 3 use "kal".
 - Use "24 of 25 typed sentences on the first run, 25 of 25 after the fix", never "96% accuracy" or "100% accuracy".
 
+## Windows without Docker (#45 item 5)
+PASS on 30 Nov, `bb84023`, Python 3.12.4, new venv: `pip install -r requirements.txt` exit 0 (this is the #43 fix), `uvicorn app.main:app` served `/api/health` ok and `/` 200. Run on port 3055 because the Docker test was using 3000. `requirements-dev.txt` also installs.
+
 ## Human tests (not run yet: needs a person, a mic and Chrome)
 Fill in **Result** with what actually happened. Leave it blank if not tried.
 | # | Test | Device and browser | Result |
