@@ -3,7 +3,7 @@
 Latest run: **30 Nov 2026, about 5:45 am IST**, fresh clone of `main` at `bb84023`, in Docker (no-cache build, no `.env`) on a Windows 11 laptop with Docker Desktop 29.8.0. First run: 29 Nov, about 6:05 pm IST, `main` at `aeff461`.
 Rerun: start the app, then `python qa/api_check.py` (standard library only; uses fresh random device IDs, so real entries are untouched).
 
-"Pass" below means the check was run through the HTTP API and passed. Nothing here covers the microphone, speech output or a phone. Those are in the last section and have not been run yet.
+"Pass" below means the check was run through the HTTP API and passed. Nothing here covers the microphone, speech output or a phone. Those are in the last section; only H1 and H7 have been partly run.
 
 ## Summary
 | What | 29 Nov, `aeff461` | 30 Nov, `bb84023` | How |
@@ -86,17 +86,17 @@ Sent to `/api/turn` as text on 30 Nov, `bb84023`. **Not spoken into a mic here**
 | "haan" (a real yes) | saved | PASS |
 | "na na na" | not saved | PASS: asks what to change |
 
-## Human tests (not run yet: needs a person, a mic and Chrome)
+## Human tests (H1 and H7 partly run, the rest not run: needs a person, a mic and Chrome)
 Fill in **Result** with what actually happened. Leave it blank if not tried.
 | # | Test | Device and browser | Result |
 |---|---|---|---|
-| H1 | Mic permission prompt on `http://localhost:3000`; allow, then deny; the deny message is clear | laptop, Chrome | |
+| H1 | Mic permission prompt on `http://localhost:3000`; allow, then deny; the deny message is clear | laptop, Chrome | Partly run by Aarush on 29 Nov, `171eaad`, browser not reported. Deny: **FAIL**, it said it could not hear and to say it again, instead of the permission message (#39). Allow: not reported. Simulated blocked mic on 30 Nov: main `bb84023` still fails; main + PR #41 shows the permission message. A human re-test is needed after #41 |
 | H2 | Speak the log flow sentence in a quiet room; read-back matches what was said | laptop, Chrome | |
 | H3 | Speak the correction "Nahi, kharchi teen sau tha" | laptop, Chrome | |
 | H4 | Speak "Sahi hai"; entry appears in history | laptop, Chrome | |
 | H5 | Speak a payment and "Raju se kitna baaki hai?" | laptop, Chrome | |
 | H6 | Speak "Raju ka poora hisaab sunao"; statement is read aloud date by date | laptop, Chrome | |
-| H7 | Hindi speech output voice exists; if not, text still shows | laptop and phone | |
+| H7 | Hindi speech output voice exists; if not, text still shows | laptop and phone | Partly run by Aarush on 29 Nov (laptop): replies were spoken; they disliked the accent. Voice name and browser not reported. PR #41 prefers a natural voice (#42); not yet heard |
 | H8 | Same log sentence with background noise (TV, traffic recording, fan) at normal voice; count correct out of 5 tries | laptop, Chrome | |
 | H9 | Two failed tries in noise open the tap form | laptop, Chrome | |
 | H10 | Same flow on an Android phone over HTTPS (needs C2 or a tunnel) | phone, Chrome | |
