@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mera Hisaab">
+  <!-- Mera Hisaab: an account-book page with a red margin line and a rupee sign. Original artwork, CC0. -->
+  <rect width="64" height="64" rx="14" fill="#1d2a5b"/>
+  <rect x="12" y="9" width="40" height="46" rx="5" fill="#fbf5e4"/>
+  <rect x="18" y="9" width="2.5" height="46" fill="#c8372d"/>
+  <g fill="none" stroke="#1d2a5b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 19h18M26 27h18"/>
+    <path d="M30 19c9 0 9 16 0 16h-4l14 13"/>
+  </g>
+</svg>

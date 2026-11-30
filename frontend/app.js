@@ -37,7 +37,12 @@
   const synth = window.speechSynthesis;
   let voices = [];
   function loadVoices() { voices = synth ? synth.getVoices() : []; showVoiceInfo(); }
-  const hindiVoice = () => voices.find((v) => v.lang === "hi-IN") || voices.find((v) => v.lang && v.lang.startsWith("hi"));
+  // Most natural Hindi voice first (#42): Edge "Natural" neural voices, then Google's, then any hi-IN, then any hi*
+  const hindiVoice = () => {
+    const hi = voices.filter((v) => v.lang && v.lang.replace("_", "-").toLowerCase().startsWith("hi"));
+    return hi.find((v) => /natural/i.test(v.name)) || hi.find((v) => /google/i.test(v.name))
+      || hi.find((v) => v.lang.replace("_", "-") === "hi-IN") || hi[0];
+  };
   const indianEnVoice = () => voices.find((v) => v.lang === "en-IN");
   function showVoiceInfo() {
     const el = $("voiceInfo"); if (!el) return;
@@ -46,21 +51,58 @@
     el.textContent = hv ? `Hindi awaaz: ${hv.name}` : "Hindi awaaz nahi mili. Jawab Hinglish mein bola jayega aur screen par dikhega.";
   }
   if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; } else showVoiceInfo();
+  // Numbers are spoken as Hindi words ("aath sau", not "eight hundred"). Display text is unchanged.
+  const NUM_HI = "एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस इक्कीस बाईस तेईस चौबीस पच्चीस छब्बीस सत्ताईस अट्ठाईस उनतीस तीस इकतीस बत्तीस तैंतीस चौंतीस पैंतीस छत्तीस सैंतीस अड़तीस उनतालीस चालीस इकतालीस बयालीस तैंतालीस चवालीस पैंतालीस छियालीस सैंतालीस अड़तालीस उनचास पचास इक्यावन बावन तिरपन चौवन पचपन छप्पन सत्तावन अट्ठावन उनसठ साठ इकसठ बासठ तिरसठ चौंसठ पैंसठ छियासठ सड़सठ अड़सठ उनहत्तर सत्तर इकहत्तर बहत्तर तिहत्तर चौहत्तर पचहत्तर छिहत्तर सतहत्तर अठहत्तर उन्यासी अस्सी इक्यासी बयासी तिरासी चौरासी पचासी छियासी सत्तासी अट्ठासी नवासी नब्बे इक्यानबे बानबे तिरानबे चौरानबे पंचानबे छियानबे सत्तानबे अट्ठानबे निन्यानबे".split(" ");
+  const NUM_RO = "ek do teen chaar paanch chhah saat aath nau das gyaarah baarah terah chaudah pandrah solah satrah athaarah unnees bees ikkees baaees teyees chaubees pachchees chhabbees sattaaees atthaaees untees tees iktees battees taintees chauntees paintees chhattees saintees adtees untaalees chaalees iktaalees bayaalees taintaalees chavaalees paintaalees chhiyaalees saintaalees adtaalees unchaas pachaas ikyaavan baavan tirpan chauvan pachpan chhappan sattaavan atthaavan unsath saath iksath baasath tirsath chaunsath painsath chhiyaasath sadsath adsath unhattar sattar ikhattar bahattar tihattar chauhattar pachhattar chhihattar satattar athattar unyaasi assi ikyaasi bayaasi tiraasi chauraasi pachaasi chhiyaasi sattaasi atthaasi navaasi nabbe ikyaanve baanve tiraanve chauraanve pachaanve chhiyaanve sattaanve atthaanve ninyaanve".split(" ");
+  function numWords(n, hindi) {
+    const w = hindi ? NUM_HI : NUM_RO;
+    const U = hindi ? { sau: "सौ", hazaar: "हज़ार", lakh: "लाख", crore: "करोड़", zero: "शून्य", minus: "माइनस" }
+                    : { sau: "sau", hazaar: "hazaar", lakh: "laakh", crore: "karod", zero: "shunya", minus: "minus" };
+    if (n === 0) return U.zero;
+    if (n < 0) return U.minus + " " + numWords(-n, hindi);
+    const out = [];
+    const take = (div, unit) => { const q = Math.floor(n / div); if (q) { out.push(numWords(q, hindi), unit); n %= div; } };
+    take(10000000, U.crore); take(100000, U.lakh); take(1000, U.hazaar);
+    if (n >= 100) { out.push(w[Math.floor(n / 100) - 1], U.sau); n %= 100; }
+    if (n) out.push(w[n - 1]);
+    return out.join(" ");
+  }
+  function speakable(text, hindi) {
+    return String(text || "").replace(/[०-९]/g, (d) => "०१२३४५६७८९".indexOf(d))
+      .replace(/(\d),(?=\d{2,3}\b)/g, "$1")
+      .replace(/-?\d+/g, (m) => (m.length > 9 ? m : " " + numWords(parseInt(m, 10), hindi) + " "));
+  }
+
+  // Split a reply into sentences with no punctuation, so no voice reads out "comma" or
+  // "question mark". Each sentence is its own utterance; the gap between them is the pause.
+  function phrases(text) {
+    return String(text || "")
+      .replace(/[()"“”'‘’]/g, " ")
+      .replace(/₹\s*/g, "")
+      .replace(/[,;:]+/g, " ")
+      .split(/[.?!।\n]+/)
+      .map((p) => p.replace(/\s+/g, " ").trim())
+      .filter((p) => p && /[\p{L}\p{N}]/u.test(p));
+  }
   function speak(resp) {
     return new Promise((resolve) => {
       if (!synth || !resp) return resolve();
       synth.cancel();
       const hv = hindiVoice();
-      const u = new SpeechSynthesisUtterance(hv ? resp.say : resp.show);
-      if (hv) { u.voice = hv; u.lang = "hi-IN"; } else { const ev = indianEnVoice(); if (ev) u.voice = ev; u.lang = "en-IN"; }
-      u.rate = 0.95;
+      const parts = phrases(speakable(hv ? resp.say : resp.show, !!hv));
+      if (!parts.length) return resolve();
       let done = false;
       const finish = () => { if (!done) { done = true; setMic("idle"); resolve(); } };
-      u.onend = finish; u.onerror = finish;
+      parts.forEach((p, i) => {
+        const u = new SpeechSynthesisUtterance(p);
+        if (hv) { u.voice = hv; u.lang = "hi-IN"; } else { const ev = indianEnVoice(); if (ev) u.voice = ev; u.lang = "en-IN"; }
+        u.rate = 0.95;
+        if (i === parts.length - 1) { u.onend = finish; u.onerror = finish; }
+        synth.speak(u);
+      });
       setMic("speaking");
-      synth.speak(u);
       // safety: some browsers never fire onend
-      setTimeout(finish, Math.min(30000, 2500 + (u.text.length * 90)));
+      setTimeout(finish, Math.min(45000, 2500 + parts.join(" ").length * 90 + parts.length * 400));
     });
   }
 
@@ -72,7 +114,7 @@
     m.classList.toggle("listening", state === "listening");
     m.classList.toggle("speaking", state === "speaking");
     $("status").textContent = state === "listening" ? "Sun raha hoon… boliye"
-      : state === "speaking" ? "Bol raha hoon…" : state === "busy" ? "Samajh raha hoon…" : "Mic dabaiye aur boliye";
+      : state === "speaking" ? "Bol raha hoon…" : state === "busy" ? "Soch raha hoon…" : "Mic dabaiye aur boliye";
   }
   function startListening() {
     if (!SR) { showLocalError("Is browser mein voice nahi chalti. Chrome use karein, ya neeche type karein / form bhariye.", true); return; }
@@ -103,6 +145,8 @@
     };
     rec.onerror = (ev) => {
       listening = false; setMic("idle");
+      // a blocked mic or no network is not a speech failure: stop onend from sending "fail"
+      if (["not-allowed", "service-not-allowed", "network"].includes(ev.error)) gotResult = true;
       if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
         showLocalError("Mic ki permission band hai. Address bar mein 🔒 dabakar Microphone 'Allow' karein, ya type karein.", true);
       } else if (ev.error === "network") {
@@ -145,27 +189,33 @@
       if (d.kind === "work") {
         html += card("Site", esc(d.site || "—"));
         html += card("Shift", esc(SHIFT[d.shift] || "?"), miss("shift"));
-        html += card("Dihadi (rate)", d.rate ? rupee(d.rate) : "?", miss("rate"));
-        html += card("Kharchi", rupee(d.advance));
+        // on read-back the rate and kharchi move into the receipt below
+        if (!(r.state === "confirm" && s)) {
+          html += card("Dihadi (rate)", d.rate ? rupee(d.rate) : "?", "money " + miss("rate"));
+          html += card("Kharchi", rupee(d.advance), "money");
+        }
       } else {
         html += card("Mile", d.amount ? rupee(d.amount) : "?", "big " + miss("amount"));
       }
     }
     if (s && (r.state === "confirm" || r.state === "saved" || r.state === "answer")) {
       if (r.state === "confirm" && d && d.kind === "work") {
-        html += card("Kamaaye", rupee(s.earned));
-        html += card("Is entry ka baaki", rupee(s.balance), "big");
+        // all three numbers come from the server; the frontend only lays them out
+        html += `<div class="receipt card big" aria-label="Hisaab">
+          <div class="ln"><span>Kamaaye (${esc(SHIFT[d.shift] || "")}, rate ${rupee(d.rate)})</span><b>${rupee(s.earned)}</b></div>
+          <div class="ln"><span>− Kharchi</span><b>${rupee(d.advance)}</b></div>
+          <hr><div class="ln total"><span>Baaki</span><b>${rupee(s.balance)}</b></div></div>`;
       } else if (r.state !== "confirm") {
-        html += card((s.contractor ? s.contractor + " se " : "") + "kul baaki", rupee(s.balance), "big");
-        html += card("Kamaaye", rupee(s.earned));
-        html += card("Kharchi + mile", rupee(s.advances + s.payments));
+        html += card((s.contractor ? esc(s.contractor) + " se " : "") + "kul baaki", rupee(s.balance), "big due");
+        html += card("Kamaaye", rupee(s.earned), "money");
+        html += card("Kharchi + mile", rupee(s.advances + s.payments), "money");
       }
     }
     $("cards").innerHTML = html;
     $("notConfirmed").hidden = !(d || s);
 
     $("rows").innerHTML = (r.rows || []).map((row) => {
-      if (row.kind === "total") return `<div class="row"><span>${esc(row.contractor)}</span><span class="bal">${rupee(row.balance)}</span></div>`;
+      if (row.kind === "total") return `<div class="row"><span>${esc(row.contractor)}</span><span class="bal due">${rupee(row.balance)}</span></div>`;
       const what = row.kind === "work"
         ? `${SHIFT[row.shift] || ""} · ${rupee(row.earned)}${row.advance ? " · kharchi " + rupee(row.advance) : ""}`
         : `Mile ${rupee(row.payment)}`;
@@ -181,10 +231,13 @@
       $("choices").appendChild(b);
     });
     $("btnConfirm").hidden = r.state !== "confirm";
+    $("btnEdit").hidden = r.state !== "confirm";
     $("btnCancel").hidden = !(d && ["confirm", "need_field", "choose", "error"].includes(r.state));
 
     if (r.show_form) { $("formBox").open = true; prefillForm(d); }
-    if (r.state === "saved") { refreshHistory(); hideReminder(); }
+    const st = $("stamp");
+    st.hidden = r.state !== "saved";
+    if (r.state === "saved") { st.classList.remove("thump"); void st.offsetWidth; st.classList.add("thump"); refreshHistory(); hideReminder(); }
 
     speak(r).then(() => {
       if ($("autoListen").checked && ["confirm", "need_field", "choose"].includes(r.state) && lastSource === "voice") startListening();
@@ -201,7 +254,7 @@
     const r = { state: "error", say: msg, show: msg, draft: null, missing: null, choices: [], summary: null, rows: [], show_form: false };
     lastResp = r; $("reply").hidden = false; $("reply").className = "reply error"; $("replyText").textContent = msg;
     $("cards").innerHTML = ""; $("rows").innerHTML = ""; $("choices").innerHTML = "";
-    $("btnConfirm").hidden = true; setMic("idle");
+    $("btnConfirm").hidden = true; $("btnEdit").hidden = true; setMic("idle");
   }
 
   let lastSource = "voice";
@@ -228,7 +281,7 @@
       const st = await api("/api/statement?device_id=" + encodeURIComponent(deviceId));
       const last = {};
       (st.rows || []).forEach((r) => { last[r.contractor] = r.balance; });
-      $("totals").innerHTML = Object.entries(last).map(([name, bal]) => card(esc(name) + " se baaki", rupee(bal), "big")).join("");
+      $("totals").innerHTML = Object.entries(last).map(([name, bal]) => card(esc(name) + " se baaki", rupee(bal), "big due")).join("");
     } catch { $("totals").innerHTML = ""; }
     $("entryList").innerHTML = "";
     es.forEach((e) => {
@@ -237,22 +290,24 @@
       const main = e.kind === "work"
         ? `${esc(e.contractor)} · ${SHIFT[e.shift] || ""}${e.site ? " · " + esc(e.site) : ""}`
         : `${esc(e.contractor)} se paise mile`;
-      const amt = e.kind === "work" ? `+${rupee(e.earned)}` : `−${rupee(e.amount)}`;
-      li.innerHTML = `<span class="main">${main}</span><span class="amt ${e.kind === "payment" ? "minus" : ""}">${amt}</span>
+      const amt = e.kind === "work" ? `${rupee(e.earned)}<small>Kamaaye</small>` : `${rupee(e.amount)}<small><span class="chip got">Mile</span></small>`;
+      li.innerHTML = `<span class="main">${main}</span><span class="amt ${e.kind === "payment" ? "got" : ""}">${amt}</span>
         <span class="meta">${esc(fmtDate(e.date))}${e.kind === "work" ? ` · rate ${rupee(e.rate)}${e.advance ? " · kharchi " + rupee(e.advance) : ""}` : ""}
-        ${e.added_later ? '<span class="chip">Baad mein joda</span>' : ""}${e.demo ? '<span class="chip">Demo</span>' : ""}
+        ${e.added_later ? '<span class="chip">Baad mein joda</span>' : ""}${e.demo ? '<span class="chip demo">Demo</span>' : ""}
         <span class="chip">Not confirmed by contractor</span></span>`;
+      li.insertAdjacentHTML("afterbegin", `<span class="initial" aria-hidden="true">${esc(Array.from(String(e.contractor || "?").trim())[0] || "?").toUpperCase()}</span>`);
       const del = document.createElement("button");
-      del.className = "btn small danger"; del.textContent = "Delete";
+      const TRASH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2ZM6 9h12l-1 12H7L6 9Zm4 2v8h1.5v-8H10Zm3.5 0v8H15v-8h-1.5Z"/></svg>';
+      del.className = "trash"; del.innerHTML = TRASH; del.setAttribute("aria-label", "Delete");
       let armed = false;
+      const disarm = () => { armed = false; del.className = "trash"; del.innerHTML = TRASH; };
       del.onclick = async () => {
-        if (!armed) { armed = true; del.textContent = "Pakka delete?"; setTimeout(() => { armed = false; del.textContent = "Delete"; }, 4000); return; }
+        // first tap asks, second tap deletes
+        if (!armed) { armed = true; del.className = "trash armed"; del.textContent = "Hataayein?"; setTimeout(disarm, 4000); return; }
         try { await api(`/api/entries/${e.id}?device_id=${encodeURIComponent(deviceId)}`, { method: "DELETE" }); refreshHistory(); }
         catch { del.textContent = "Nahi hua, phir try karein"; }
       };
-      const meta = li.querySelector(".meta");
-      meta.appendChild(document.createElement("br"));
-      meta.appendChild(del);
+      li.querySelector(".meta").appendChild(del);
       $("entryList").appendChild(li);
     });
     return es;
@@ -352,6 +407,14 @@
   $("mic").onclick = () => { lastSource = "voice"; startListening(); };
   $("btnConfirm").onclick = () => sendAction("confirm");
   $("btnCancel").onclick = () => sendAction("cancel");
+  // "Badlo": say the change into the mic, or fix it in the form (opened and filled with this entry)
+  $("btnEdit").onclick = () => {
+    if (synth) synth.cancel();
+    prefillForm(lastResp && lastResp.draft);
+    $("formBox").open = true;
+    $("formBox").scrollIntoView({ block: "start" });
+    setTimeout(() => { $("status").textContent = "Mic dabakar boliye kya badalna hai, ya form mein badlein"; }, 300);
+  };
   $("btnRepeat").onclick = () => { if (lastResp) { lastSource = "typed"; speak(lastResp); } };
   $("typeForm").addEventListener("submit", (ev) => {
     ev.preventDefault();
