@@ -72,7 +72,7 @@ The microphone only works on `localhost` or `https`. A plain `http://192.168.x.x
 | History screen with confirmed delete | Built; delete tested through the API |
 | PIN lock, Sarvam speech-to-text, welfare self-certificate view | **Not built** (planned) |
 
-Nothing is ever saved without confirmation.
+Nothing is saved before a yes at read-back. **Known bug ([#48](https://github.com/harshjha15335/Mera-Hisaab/issues/48)):** an unrelated sentence containing a yes-word ("haan", "theek hai", "yes") at that moment is taken as the yes and saves the entry.
 
 ## How it works
 
