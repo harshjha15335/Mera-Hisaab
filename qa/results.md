@@ -65,6 +65,16 @@ Limits of this number:
 ## Windows without Docker (#45 item 5)
 PASS on 30 Nov, `bb84023`, Python 3.12.4, new venv: `pip install -r requirements.txt` exit 0 (this is the #43 fix), `uvicorn app.main:app` served `/api/health` ok and `/` 200. Run on port 3055 because the Docker test was using 3000. `requirements-dev.txt` also installs.
 
+## Sentences from lane B's mic test (#45 item 3), sent as text
+Sent to `/api/turn` as text on 30 Nov, `bb84023`. **Not spoken into a mic here**; the mic version is still to do.
+| Sentence | Result |
+|---|---|
+| "परसों राजू के साथ पूरा दिन काम किया था आठ सौ" | PASS: date is the day before yesterday, rate 800, added later |
+| "राजू के साथ पूरा दिन काम किया", then "राजू ने पाँच सौ एडवांस दिया" | PASS: kharchi 500, still asks the rate |
+| "सेक्टर चौदह में ..." | PASS: site "Sector 14" |
+| "Ramesh ke site pe poora din, dihadi ek hazaar" | PASS: Ramesh, 1000, straight to read-back |
+| "kitne din kaam kiya" with one day saved | PASS: "1 poora din" |
+
 ## Human tests (not run yet: needs a person, a mic and Chrome)
 Fill in **Result** with what actually happened. Leave it blank if not tried.
 | # | Test | Device and browser | Result |
