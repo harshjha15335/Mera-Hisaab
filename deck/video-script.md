@@ -38,4 +38,5 @@ If time is short, cut the backfill (1:20) first, never the correction or the sta
 ## After recording
 - Check the length is 3:00 or less.
 - Upload to YouTube as **Unlisted**, open the link in an incognito window, and paste it in the board as a STATUS.
+- Until #48 is fixed, also avoid "theek", "yes" and "ok" near the mic at read-back, in any sentence: they save the entry. Do not narrate that noise can never save an entry.
 - If anything in the video differs from qa/results.md, fix the video or update qa/results.md with what really happened.
