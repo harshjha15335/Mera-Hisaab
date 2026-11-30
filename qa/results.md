@@ -1,18 +1,18 @@
 # Test results (lane C)
 
-Run on **29 Nov 2026, about 6:05 pm IST** against `main` at `aeff461`, in Docker (`docker compose up --build`, no `.env`) on a Windows 11 laptop with Docker Desktop 29.8.0.
+Latest run: **30 Nov 2026, about 5:45 am IST**, fresh clone of `main` at `bb84023`, in Docker (no-cache build, no `.env`) on a Windows 11 laptop with Docker Desktop 29.8.0. First run: 29 Nov, about 6:05 pm IST, `main` at `aeff461`.
 Rerun: start the app, then `python qa/api_check.py` (standard library only; uses fresh random device IDs, so real entries are untouched).
 
 "Pass" below means the check was run through the HTTP API and passed. Nothing here covers the microphone, speech output or a phone. Those are in the last section and have not been run yet.
 
 ## Summary
-| What | Result | How |
-|---|---|---|
-| Backend unit tests | 70 passed | `cd backend && python -m pytest -q`, Python 3.12.4 |
-| Acceptance test (docs/CONTRACT.md) | 8/8 steps pass | `qa/api_check.py`, HTTP |
-| Failure and edge cases | 20/21 pass | `qa/api_check.py`, HTTP |
-| Read-back accuracy, typed sentences | **24/25 = 96%** (target 95%) | `qa/api_check.py`, HTTP. n = 25, see the limits below |
-| Fresh clone, no `.env`, `docker compose up --build` | healthy, `/api/health` ok, `/` 200 | PR #10 check |
+| What | 29 Nov, `aeff461` | 30 Nov, `bb84023` | How |
+|---|---|---|---|
+| Backend unit tests | 70 passed | 120 passed | `cd backend && python -m pytest -q`, Python 3.12.4 |
+| Acceptance test (docs/CONTRACT.md) | 8/8 steps pass | 8/8 steps pass | `qa/api_check.py`, HTTP |
+| Failure and edge cases | 20/21 pass | 21/21 pass | `qa/api_check.py`, HTTP |
+| Read-back accuracy, typed sentences | **24/25 = 96%** (target 95%) | 25/25, after the one miss was fixed | `qa/api_check.py`, HTTP. n = 25, see the limits below |
+| Fresh clone, no `.env`, Docker | healthy, `/api/health` ok, `/` 200 | healthy, `/api/health` ok, `/` 200 | no-cache build with the new pins on 30 Nov |
 
 ## Acceptance test (CONTRACT.md), fresh device ID
 | Step | Expected | Result |
@@ -47,18 +47,20 @@ Rerun: start the app, then `python qa/api_check.py` (standard library only; uses
 | Empty or 101-character device ID rejected (400) | PASS |
 | Tap form fields reach read-back and save | PASS |
 | Repeat gives the same reply and saves nothing | PASS |
-| HTML tags typed into a name are not stored | **FAIL**: stored as `<b>raju</b>`. Filed as BUG (P1, lanes A and B) |
+| HTML tags typed into a name are not stored | PASS on 30 Nov. Failed on 29 Nov (stored as `<b>raju</b>`); fixed in PR #36 |
 
 ## Read-back accuracy
 Metric (PLAN.md section 8): share of test sentences whose date, contractor and amounts are correct after read-back. Here a sentence passes only if the **first** reply is a read-back (`confirm`) with the right kind, date, contractor, shift, rate and kharchi (work) or amount (payment). A follow-up question counts as a miss, even if answering it would give the right entry.
 
-**24 of 25 correct (96%).** The miss:
+**First run: 24 of 25 correct (96%).** The miss:
 - "aaj Ramesh ke site pe poora din, dihadi ek hazaar" gets rate and shift right but asks "Kis thekedar ke saath?" because the contractor is not found before "ke site pe". Nothing wrong is saved; it costs one extra question. Filed as BUG (P1, lane A).
+
+**After PR #35 fixed that sentence: 25 of 25.** The parser was changed with this sentence known, so 25/25 is a regression check, not a new accuracy measurement. The 96% is the number from before the parser was fixed against this list.
 
 Limits of this number:
 - 25 sentences, written by lane C from PLAN.md phrasing before reading `parser.py`. They are typed text, **not microphone transcripts**. Real hi-IN recognition output (qa/transcripts.md, B1) has not been collected yet, so the real-world figure is unknown.
 - Mix: 15 work entries and 10 payments. 11 in Devanagari, 11 in Roman Hinglish, 3 in English. 3 use "kal".
-- Use "96% on 25 typed sentences" in the deck, never "96% accuracy".
+- Use "24 of 25 typed sentences on the first run, 25 of 25 after the fix", never "96% accuracy" or "100% accuracy".
 
 ## Human tests (not run yet: needs a person, a mic and Chrome)
 Fill in **Result** with what actually happened. Leave it blank if not tried.
